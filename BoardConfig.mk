@@ -93,6 +93,12 @@ $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,fal
 # vendor picks build_${ro.boot.product.hardware.sku}.prop for its own partition (libinit/)
 $(call soong_config_set,libinit,vendor_init_lib,//$(DEVICE_PATH):init_emerald)
 
+# ION: the stock MediaTek vendor blobs (camera, codec2, gralloc, libdmabufheap users) call the
+# legacy ION API (ion_open/ion_alloc/ion_share...), while Android 17 builds the modern
+# implementation by default. The flag is declared by libion (select in system/memory/libion) and
+# shared by libdmabufheap, so both switch together; the device tree must not ship a stock libion.
+$(call soong_config_set_bool,libion,legacy_impl,true)
+
 # Kernel: stock GKI, see device/xiaomi/emerald-kernel/README.md
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
