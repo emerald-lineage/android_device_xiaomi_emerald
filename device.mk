@@ -65,6 +65,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
     $(LOCAL_PATH)/configs/linker.config.vendor.json
 
+# The stock vendor.img ships MTK's own libcamera_metadata.so and our image needs it for the camera
+# blobs (DT_NEEDED of libmtkcam_metadata.so, *.camera.*-impl*.so). The platform's vendor linker
+# config rule lists every name of SOONG_STUB_VENDOR_LIBRARIES that exists under vendor/lib{,64};
+# libcamera_metadata.so is one of them (LLNDK/VNDK stub name) and the blob shadows the stub, so it
+# was added to provideLibs although the system image provides it too. linkerconfig treats that as
+# fatal ("duplicate: libcamera_metadata.so is provided by default and sphal in [system]"), leaves
+# /linkerconfig/ld.config.txt unwritten and keystore2 cannot start (29.11 boot, B24).
+PRODUCT_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS += \
+    libcamera_metadata
+
 # Files of the vendor partition that our tree provides instead of the stock blob (until 2.23 they were
 # written into the stock image by patch-images.py; the stock copies are excluded in proprietary-files.txt).
 PRODUCT_COPY_FILES += \
