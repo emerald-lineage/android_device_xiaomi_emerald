@@ -16,7 +16,7 @@ Rules, all applied from scratch so the result does not depend on earlier fixes:
     (MODULE=emerald_blob_...) with the file name kept by stem, so a blob never fights a source module
     for the vendor partition (AIDL/HIDL interface libraries, vendor_available libraries);
   * libraries that exist in the tree only as system_ext modules are plain copies too;
-  * paths the platform installs into the vendor image itself are not listed at all (FROM_SOURCE, 656 of
+  * paths the platform installs into the vendor image itself are not listed at all (FROM_SOURCE, 652 of
     them): soong packs the vendor variant of every vendor_available module in PRODUCT_PACKAGES, and a
     second rule for the same path is a kati error.
 """
@@ -48,13 +48,14 @@ COPY_RULE_ONLY = {
 # makefile runs before the inherited lists are merged, and `overrides` only affects fsgen packing - the
 # install rule still comes from the module itself (checked 25.11: passwd_vendor and toybox_vendor stayed
 # installed while listed in `overrides` of the phony module we had). So these paths come from the source
-# tree, not from the image: 656 of them - 401 from the first wave (20 name clashes, 388 reported by kati
+# tree, not from the image: 652 of them - 401 from the first wave (20 name clashes, 388 reported by kati
 # on the first vendorimage build that got through soong, 25.11 19:47, minus 7 kept as blobs back then),
 # 245 found by comparing the final list against installs-lineage_emerald.mk (vendor paths this list
 # still wrote while the platform installed them, both module and copy-rule ones), 2 more libmnl
-# (mt6789 copies: the platform's libmnl.so clashed with our symlinks), 4 vintf fragments the make side
-# copies for the platform HALs, 5 aconfig files (packaging/flags.mk), and minus the Widevine apex, which
-# only we install, so it stays a blob. Two of the 656 (bpf/filterPowerSupplyEvents.o, linker.config.pb)
+# (mt6789 copies, 25.11; both are back in the list on 28.11 - see "Back to the stock blobs" below),
+# 4 vintf fragments the make side copies for the platform HALs, 5 aconfig files (packaging/flags.mk),
+# and minus the Widevine apex, which only we install, so it stays a blob. Two of the 652
+# (bpf/filterPowerSupplyEvents.o, linker.config.pb)
 # come from the full duplicate list of 26.11: kati stops at the first one, so the whole list was
 # collected with BUILD_BROKEN_DUP_RULES. The third path of that list, the `lib/modules` symlink, is not
 # in FROM_SOURCE: it was ours by hand in vendor_symlinks/Android.bp, and the platform makes it itself.
@@ -65,7 +66,15 @@ COPY_RULE_ONLY = {
 # the stock thermal-mediatek.xml, both IThermal/default @3, and libvintf dropped the whole device
 # manifest (and that build needs a thermal_info_config.json emerald does not have). Both modules are
 # `enabled: false` in our hardware/mediatek fork: soong writes an install rule for every enabled module,
-# in PRODUCT_PACKAGES or not, so the blob would hit kati's duplicate rule. The ABI check below is necessary, not sufficient: it compares imports with the new build of
+# in PRODUCT_PACKAGES or not, so the blob would hit kati's duplicate rule.
+# Batch 1 (28.11, ABI vendor-v2): libladder - the tree's hardware/mediatek/libaedv/libladder.cpp is a
+# stub that returns "no backtrace" for all four Unwind* entry points; the stock library of both
+# bitnesses exports the same four over the platform libunwindstack and is back in the list. libmnl -
+# the platform external/libmnl is the netfilter mnl_* library; the stock /lib*/mt6789/libmnl.so is
+# MediaTek's AGPS library (mtk_gps_*, mtk_agps_*) that /bin/mnld imports, and the symlinks
+# /lib*/libmnl.so point at it. Both platform modules are disabled/left out of the vendor dependency
+# holders for the same reason (duplicate install rule).
+# The ABI check below is necessary, not sufficient: it compares imports with the new build of
 # the same library, so a stub that never had the symbols slips through.
 # The stock copies of audio.bluetooth.default, vendor.mediatek.hardware.bluetooth.audio-V1-ndk
 # (both bitnesses) and nfc_nci_nxp_snxxx_v2 are built from MediaTek's and NXP's own sources, so the
@@ -192,8 +201,6 @@ FROM_SOURCE = {
     '/etc/vintf/manifest/nfc2-service-nxp.xml',
     '/etc/vintf/manifest/android.hardware.wifi.hostapd.xml',
     '/etc/vintf/manifest/android.hardware.wifi.supplicant.xml',
-    '/lib/mt6789/libmnl.so',
-    '/lib64/mt6789/libmnl.so',
     '/lib/android.frameworks.sensorservice-V1-ndk.so',
     '/lib/android.hardware.audio.common-V3-ndk.so',
     '/lib/android.hardware.audio.common-V4-ndk.so',
@@ -314,7 +321,6 @@ FROM_SOURCE = {
     '/lib/libion.so',
     '/lib/libjsoncpp.so',
     '/lib/libkeystore-wifi-hidl.so',
-    '/lib/libladder.so',
     '/lib/liblzma.so',
     '/lib/libmedia_helper.so',
     '/lib/libmediautils_vendor.so',
@@ -630,7 +636,6 @@ FROM_SOURCE = {
     '/lib64/libkeymint_support.so',
     '/lib64/libkeystore-engine-wifi-hidl.so',
     '/lib64/libkeystore-wifi-hidl.so',
-    '/lib64/libladder.so',
     '/lib64/liblzma.so',
     '/lib64/libmedia_helper.so',
     '/lib64/libmediautils_vendor.so',

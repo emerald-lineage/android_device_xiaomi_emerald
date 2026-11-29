@@ -66,10 +66,10 @@ python3 vendor-blobs/list.py                 # дописывает vendor-ча�
 `passwd_vendor` и `toolbox_vendor` так и остались установленными). Поэтому такие пути в списке блобов не
 перечисляются (`FROM_SOURCE` в `list.py`), а файл в образ приходит из дерева.
 
-Сейчас их 658: 401 из первой волны (20 — конфликт имён модулей, 388 — названные kati на первом прогоне,
+Сейчас их 652: 401 из первой волны (20 — конфликт имён модулей, 388 — названные kati на первом прогоне,
 прошедшем soong, 25.11 19:47, минус 7, которые тогда оставили блобами), 245 из статической сверки
-итогового списка с `installs-*.mk`, ещё 2 (`lib/mt6789/libmnl.so` обеих битностей — их ставит платформа,
-а наши симлинки на них давали второй `install_symlink`-дубль), 5 файлов aconfig (`packaging/flags.mk`
+итогового списка с `installs-*.mk` (2 из них — `lib/mt6789/libmnl.so` обеих битностей — 28.11 вернулись
+в список, см. ниже), 5 файлов aconfig (`packaging/flags.mk`
 платформы их генерирует), минус `com.google.android.widevine.
 nonupdatable.apex` — его ставим только мы, он снова блоб, 4 vintf-фрагмента платформенных HAL
 (`bluetooth_audio`, `nfc2-service-nxp`, `memtrack-mediatek`, `android.hardware.ir-service.example`) и
@@ -78,6 +78,12 @@ kati останавливается на первом дубле, поэтому
 того списка — симлинк `lib/modules` — не `FROM_SOURCE`, а снят из `vendor_symlinks/Android.bp`, его делает
 платформа). AOSP и открытые MediaTek/NXP:
 `hardware/interfaces`, `hardware/mediatek`, `hardware/nxp`, `frameworks/*`, `system/*`.
+
+28.11 (Batch 1, ABI vendor-v2) из `FROM_SOURCE` убраны ещё 4 пути: `lib/libladder.so`,
+`lib64/libladder.so` (стоковая библиотека вместо заглушки `hardware/mediatek/libaedv/libladder.cpp`)
+и `lib/mt6789/libmnl.so`, `lib64/mt6789/libmnl.so` (стоковая AGPS-библиотека MTK с `mtk_gps_*`/
+`mtk_agps_*` для `/bin/mnld`; платформенный `external/libmnl` — это другая, netfilter-библиотека
+`mnl_*`). Симлинки `lib*/libmnl.so` на них возвращаются вместе с целевыми строками.
 
 Среди этих путей — стоковые `libaedv`, `audio.bluetooth.default`,
 `vendor.mediatek.hardware.bluetooth.audio-V1-ndk` (обе битности) и `nfc_nci_nxp_snxxx_v2`: в образе теперь

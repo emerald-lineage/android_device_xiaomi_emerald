@@ -49,7 +49,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 # (vendor_dlkm) is not here any more: the platform makes it itself.
 # MODULE=emerald_blob_<name> keeps the file name (stem) while giving the prebuilt module a name no
 # module of the source tree has; MAKE_COPY_RULE_ONLY installs a file without a module.
-# 656 libraries are not listed: the platform installs its own build of them into the vendor image
+# 652 libraries are not listed: the platform installs its own build of them into the vendor image
 # (FROM_SOURCE in vendor-blobs/list.py, see there for why and for the ABI check).
 # The static RROs (/overlay/*.apk) are in the device tree: prebuilts/overlays/.
 vendor/apex/com.google.android.widevine.nonupdatable.apex
@@ -2744,6 +2744,7 @@ vendor/lib/libion_mtk.so;MODULE=emerald_blob_libion_mtk;DISABLE_DEPS
 vendor/lib/libion_ulit.so;MODULE=emerald_blob_libion_ulit;DISABLE_DEPS
 vendor/lib/libipsec_ims_shr.so;MODULE=emerald_blob_libipsec_ims_shr;DISABLE_DEPS
 vendor/lib/libispcameraca.so;MODULE=emerald_blob_libispcameraca;DISABLE_DEPS
+vendor/lib/libladder.so;MODULE=emerald_blob_libladder;DISABLE_DEPS
 vendor/lib/libmbrainSDKv.so;MODULE=emerald_blob_libmbrainSDKv;DISABLE_DEPS
 vendor/lib/libmfido_mitee.so;MODULE=emerald_blob_libmfido_mitee;DISABLE_DEPS
 vendor/lib/libmiBrightness.so;MODULE=emerald_blob_libmiBrightness;DISABLE_DEPS
@@ -2994,6 +2995,7 @@ vendor/lib/mt6789/libhdrvideo.so;SYMLINK=vendor/lib/libhdrvideo.so;MODULE=emeral
 vendor/lib/mt6789/libmmagent.so;SYMLINK=vendor/lib/libmmagent.so;MODULE=emerald_blob_libmmagent;DISABLE_DEPS
 vendor/lib/mt6789/libmml.so;SYMLINK=vendor/lib/libmml.so;MODULE=emerald_blob_libmml;DISABLE_DEPS
 vendor/lib/mt6789/libmmlpqImpl.so;SYMLINK=vendor/lib/libmmlpqImpl.so;MODULE=emerald_blob_libmmlpqImpl;DISABLE_DEPS
+vendor/lib/mt6789/libmnl.so;SYMLINK=vendor/lib/libmnl.so;MODULE=emerald_blob_libmnl;DISABLE_DEPS
 vendor/lib/mt6789/libmtk_drvb.so;SYMLINK=vendor/lib/libmtk_drvb.so;MODULE=emerald_blob_libmtk_drvb;DISABLE_DEPS
 vendor/lib/mt6789/libmtk_mali_user.so;SYMLINK=vendor/lib/libmtk_mali_user.so;MODULE=emerald_blob_libmtk_mali_user;DISABLE_DEPS
 vendor/lib/mt6789/libmtkcam.atmseventmgr.so;SYMLINK=vendor/lib/libmtkcam.atmseventmgr.so;MODULE=emerald_blob_libmtkcam.atmseventmgr;DISABLE_DEPS
@@ -3889,6 +3891,7 @@ vendor/lib64/libipsec_ims_shr.so;MODULE=emerald_blob_libipsec_ims_shr;DISABLE_DE
 vendor/lib64/libispcameraca.so;MODULE=emerald_blob_libispcameraca;DISABLE_DEPS
 vendor/lib64/libjpeg-alpha-oal_vendor.so;MODULE=emerald_blob_libjpeg-alpha-oal_vendor;DISABLE_DEPS
 vendor/lib64/libjpeg-alpha_vendor.so;MODULE=emerald_blob_libjpeg-alpha_vendor;DISABLE_DEPS
+vendor/lib64/libladder.so;MODULE=emerald_blob_libladder;DISABLE_DEPS
 vendor/lib64/libmbrainSDKv.so;MODULE=emerald_blob_libmbrainSDKv;DISABLE_DEPS
 vendor/lib64/libmfido_mitee.so;MODULE=emerald_blob_libmfido_mitee;DISABLE_DEPS
 vendor/lib64/libmiBrightness.so;MODULE=emerald_blob_libmiBrightness;DISABLE_DEPS
@@ -4306,6 +4309,7 @@ vendor/lib64/mt6789/liblpcnr.so;SYMLINK=vendor/lib64/liblpcnr.so;MODULE=emerald_
 vendor/lib64/mt6789/libmmagent.so;SYMLINK=vendor/lib64/libmmagent.so;MODULE=emerald_blob_libmmagent;DISABLE_DEPS
 vendor/lib64/mt6789/libmml.so;SYMLINK=vendor/lib64/libmml.so;MODULE=emerald_blob_libmml;DISABLE_DEPS
 vendor/lib64/mt6789/libmmlpqImpl.so;SYMLINK=vendor/lib64/libmmlpqImpl.so;MODULE=emerald_blob_libmmlpqImpl;DISABLE_DEPS
+vendor/lib64/mt6789/libmnl.so;SYMLINK=vendor/lib64/libmnl.so;MODULE=emerald_blob_libmnl;DISABLE_DEPS
 vendor/lib64/mt6789/libmsnr.so;SYMLINK=vendor/lib64/libmsnr.so;MODULE=emerald_blob_libmsnr;DISABLE_DEPS
 vendor/lib64/mt6789/libmtk_drvb.so;SYMLINK=vendor/lib64/libmtk_drvb.so;MODULE=emerald_blob_libmtk_drvb;DISABLE_DEPS
 vendor/lib64/mt6789/libmtk_mali_user.so;SYMLINK=vendor/lib64/libmtk_mali_user.so;MODULE=emerald_blob_libmtk_mali_user;DISABLE_DEPS

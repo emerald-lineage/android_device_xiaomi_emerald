@@ -43,8 +43,8 @@ PRODUCT_PACKAGES += \
     wlan_assistant \
     wpa_supplicant
 
-# Тянут в /vendor 179 библиотек из DT_NEEDED файлов раздела (по одной в shared_libs на модуль,
-# разрядности — ровно нужные образу; транзитивные зависимости soong ставит сам). Модулей 179, а не один:
+# Тянут в /vendor 177 библиотек из DT_NEEDED файлов раздела (по одной в shared_libs на модуль,
+# разрядности — ровно нужные образу; транзитивные зависимости soong ставит сам). Модулей 177, а не один:
 # soong запрещает графу зависеть от двух версий одного aidl_interface, проверка транзитивная —
 # 17:14 упало на audio.effect V2+V3, 17:20 на graphics.common V6+V7, где V7 пришёл транзитивно.
 # Сами модули живут в vendor/xiaomi/emerald-platform-deps/ — не в этом дереве: зависимости
@@ -197,10 +197,8 @@ PRODUCT_PACKAGES += \
     emerald_vendor_deps_142 \
     emerald_vendor_deps_143 \
     emerald_vendor_deps_144 \
-    emerald_vendor_deps_145 \
     emerald_vendor_deps_146 \
     emerald_vendor_deps_147 \
-    emerald_vendor_deps_148 \
     emerald_vendor_deps_149 \
     emerald_vendor_deps_150 \
     emerald_vendor_deps_151 \
