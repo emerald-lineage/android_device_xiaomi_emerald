@@ -85,6 +85,15 @@ COPY_RULE_ONLY = {
 # stock file imports a symbol the newer (Android 17 vs stock 16) build lacks - docs/plan-2.24.md. The
 # whole image gets the same check before it goes to a phone.
 #
+# Task 54 (01.12): two paths are blobs again - the platform never installed them. /bin/conninfra_loader:
+# the tree's hardware/mediatek/connectivity module is a source build with its own init.conninfra_loader.rc,
+# which the stock 305 vendor does not have (it ships the binary only), so the module is disabled in the
+# fork and the stock binary is used. /etc/init/hw/init.mt6789.usb.rc: the packaged hardware/mediatek/aidl
+# gadget rc is a reduced variant (30 566 B against 51 955 B in stock) and USB never came up with it; the
+# device sets the upstream `use_custom_usb_gadget_rc` switch, which disables the module, and the stock
+# file is copied in. The two usb.*.prebuilt.xml and the wifi.hostapd fragment stay here: their platform
+# modules are now in PRODUCT_PACKAGES (device.mk) and produce the same files as the stock vendor.
+#
 # Regenerate after a build reports more duplicates: README.md, "FROM_SOURCE".
 FROM_SOURCE = {
     '/apex/com.android.hardware.cas.apex',
@@ -95,7 +104,6 @@ FROM_SOURCE = {
     # 28.11: the stock rc is word for word the platform chipinfo.rc; the module (PRODUCT_PACKAGES,
     # vendor-platform-libs.mk) brings its own, so the stock copy would run chipinfo twice
     '/etc/init/chipinfo_init.rc',
-    '/bin/conninfra_loader',
     '/bin/dmabuf_dump',
     '/bin/dumpsys',
     '/bin/hs20-osu-client',
@@ -140,7 +148,6 @@ FROM_SOURCE = {
     '/etc/init/android.hardware.sensors-service-multihal.rc',
     '/etc/init/android.hardware.wifi-service-lazy.rc',
     '/etc/init/boringssl_self_test.rc',
-    '/etc/init/hw/init.mt6789.usb.rc',
     '/etc/init/memtrack-mediatek.rc',
     '/etc/init/nfc2-service-nxp.rc',
     '/etc/init/vndservicemanager.rc',

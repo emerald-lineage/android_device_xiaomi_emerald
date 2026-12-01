@@ -402,18 +402,28 @@ $(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 # обоснование и правило — в самом файле).
 $(call inherit-product, device/xiaomi/emerald/vendor-platform-libs.mk)
 
-# init.mt6789.usb.rc (hardware/mediatek/aidl/gadget, vendor: true): без него init не поднимает
-# USB-гаджет — телефон грузится, но USB (adb, MTP, зарядка-режимы) не появляется вовсе. В стоке файл
-# был в разделе, а `FROM_SOURCE` исключил его из блобов как «ставит платформа»; платформа ставит его
-# только если модуль в PRODUCT_PACKAGES. Найдено 28.11 первой заливкой: без adb, экран живой (B22).
-PRODUCT_PACKAGES += \
-    init.mt6789.usb.rc
+# USB rc раздела: стоковый 305 `/etc/init/hw/init.mt6789.usb.rc` — 51 955 Б (1051 строка) с полной
+# настройкой configfs-гаджета (ncm, rndis, uvc, mass_storage, adb/mtp/ptp и привязка UDC). Пакетный
+# `hardware/mediatek/aidl/gadget` — урезанный вариант (30 566 Б); с ним гаджет не конфигурируется и ПК
+# не видит телефон (найдено 28.11, B22). Стоковый файл снова блоб (`list.py`: путь убран из FROM_SOURCE).
+# Штатный soong-переключатель выключает пакетный модуль только для этого устройства, иначе его правило
+# установки осталось бы и дало с копией блоба дубль kati.
+$(call soong_config_set,mediatek_gadget,use_custom_usb_gadget_rc,true)
 
-# Платформенный init.mediatek.usb.rc создаёт гаджет только под условием
-# `on early-init && property:vendor.usb.controller=musb-hdrc`; стоковый файл ставил это свойство сам
-# (setprop vendor.usb.controller "musb-hdrc"), у платформенного такой строки нет. Без него UDC уходит
-# на 16751000.usb0 и USB не появляется. Свойство — из build.prop раздела, чтобы было к early-init.
+# Объявления USB host/accessory: платформенные prebuilt-модули (frameworks/native/data/etc) ставят те же
+# файлы, что были в стоковом vendor, — побайтово (845 и 868 Б), поэтому блобы не нужны.
+PRODUCT_PACKAGES += \
+    android.hardware.usb.accessory.prebuilt.xml \
+    android.hardware.usb.host.prebuilt.xml
+
+# `vendor.usb.controller` стоковый rc выставляет сам (post-fs); здесь то же значение и раньше — так
+# было и до task 54, менять не стали (ранняя установка тому же значению не мешает).
 PRODUCT_VENDOR_PROPERTIES += vendor.usb.controller=musb-hdrc
+
+# VINTF-фрагмент hostapd: платформенный модуль external/wpa_supplicant_8/hostapd собирает тот же
+# фрагмент, что был в стоке (304 Б). Без него объявленный IHostapd/default не имеет записи в манифесте.
+PRODUCT_PACKAGES += \
+    android.hardware.wifi.hostapd.xml
 
 # Static RROs of the stock vendor partition (modules in prebuilts/overlays/Android.bp: a prebuilt APK
 # cannot be a copy rule and android_app_import cannot install into /vendor/overlay).

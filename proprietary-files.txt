@@ -49,7 +49,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 # (vendor_dlkm) is not here any more: the platform makes it itself.
 # MODULE=emerald_blob_<name> keeps the file name (stem) while giving the prebuilt module a name no
 # module of the source tree has; MAKE_COPY_RULE_ONLY installs a file without a module.
-# 652 libraries are not listed: the platform installs its own build of them into the vendor image
+# 650 libraries are not listed: the platform installs its own build of them into the vendor image
 # (FROM_SOURCE in vendor-blobs/list.py, see there for why and for the ABI check).
 # The static RROs (/overlay/*.apk) are in the device tree: prebuilts/overlays/.
 vendor/apex/com.google.android.widevine.nonupdatable.apex
@@ -83,6 +83,7 @@ vendor/bin/ccci_rpcd;MAKE_COPY_RULE_ONLY
 vendor/bin/charge_logger;MAKE_COPY_RULE_ONLY
 vendor/bin/charger_region_server_bin;MAKE_COPY_RULE_ONLY
 vendor/bin/charon;MAKE_COPY_RULE_ONLY
+vendor/bin/conninfra_loader;MAKE_COPY_RULE_ONLY
 vendor/bin/dconfig;MAKE_COPY_RULE_ONLY
 vendor/bin/dexecutor;MAKE_COPY_RULE_ONLY
 vendor/bin/displayfeature;MAKE_COPY_RULE_ONLY
@@ -842,6 +843,7 @@ vendor/etc/init/hw/init.connectivity.common.rc
 vendor/etc/init/hw/init.connectivity.rc
 vendor/etc/init/hw/init.modem.rc
 vendor/etc/init/hw/init.mt6789.rc
+vendor/etc/init/hw/init.mt6789.usb.rc
 vendor/etc/init/hw/init.mtkgki.rc
 vendor/etc/init/hw/init.project.rc
 vendor/etc/init/hw/init.sensor_2_0.rc
