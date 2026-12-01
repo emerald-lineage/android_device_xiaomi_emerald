@@ -94,6 +94,27 @@ COPY_RULE_ONLY = {
 # file is copied in. The two usb.*.prebuilt.xml and the wifi.hostapd fragment stay here: their platform
 # modules are now in PRODUCT_PACKAGES (device.mk) and produce the same files as the stock vendor.
 #
+# Task 55 (01.12): the Wi-Fi HAL is the stock MTK AIDL V3 again. The platform module
+# hardware/interfaces/wifi/aidl/default is AIDL V4 and its libwifi-hal.so is a 33 552 B stub, so the
+# service dies on "Can not initialize the vendor function pointer table" (and then on the absent
+# /vendor/etc/wifi/vendor_hals, which stock 305 does not have either). Stock 305 ships the same binary
+# name as AIDL V3 plus a real MTK libwifi-hal.so (356 784 B) that powers the WMT WIFI function
+# (without it the driver never creates wlan0 at all). Checked on the phone 01.12: RUNTIME PASS - HAL
+# registers as version 3, wlan0/p2p0 come up, 2.4/5 GHz scan and a WPA3-SAE connection work. The
+# platform modules are disabled in the forks (hardware/interfaces/wifi: service, lazy, vintf fragment,
+# tests; frameworks/opt/net/wifi: libwifi-hal, vendor variant of libwifi-system-iface) - a module's
+# install rule exists even outside PRODUCT_PACKAGES, see docs/workflow.md:286.
+#
+# Two AIDL libraries are NOT blobs here:
+#   /lib64/android.hardware.wifi.common-V2-ndk.so - the platform build exports the same three
+#     OuiKeyedData symbols as stock (14 632 B vs 51 304 B is debug info), so the platform copy is used;
+#   /lib64/android.hardware.wifi-V3-ndk.so - the platform never builds it (only V4 is in the image),
+#     and an aidl_interface frozen version has no per-version "enabled: false". The stock file is
+#     installed to /vendor/lib64/hw/ by a plain PRODUCT_COPY_FILES in device.mk: that directory is in
+#     the vendor namespace search path and no platform rule targets it, so no kati conflict.
+# libbinder needs no change: a HAL started by init resolves the system /system/lib64/libbinder.so.
+# wlan_assistant, supplicant and hostapd stay as they are.
+#
 # Regenerate after a build reports more duplicates: README.md, "FROM_SOURCE".
 FROM_SOURCE = {
     '/apex/com.android.hardware.cas.apex',
@@ -113,7 +134,6 @@ FROM_SOURCE = {
     '/bin/hw/android.hardware.memtrack-service.mediatek',
     '/bin/hw/android.hardware.nfc2-service.nxp',
     '/bin/hw/android.hardware.sensors-service.multihal',
-    '/bin/hw/android.hardware.wifi-service-lazy',
     '/bin/hw/wpa_supplicant',
     '/bin/logwrapper',
     '/bin/sh',
@@ -146,7 +166,6 @@ FROM_SOURCE = {
     '/etc/init/android.hardware.health-service.example.rc',
     '/etc/init/android.hardware.ir-service.example.rc',
     '/etc/init/android.hardware.sensors-service-multihal.rc',
-    '/etc/init/android.hardware.wifi-service-lazy.rc',
     '/etc/init/boringssl_self_test.rc',
     '/etc/init/memtrack-mediatek.rc',
     '/etc/init/nfc2-service-nxp.rc',
@@ -201,7 +220,6 @@ FROM_SOURCE = {
     '/etc/vintf/compatibility_matrix.xml',
     '/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml',
     '/etc/vintf/manifest/android.hardware.sensors-multihal.xml',
-    '/etc/vintf/manifest/android.hardware.wifi-service.xml',
     '/etc/vintf/manifest/android.hardware.ir-service.example.xml',
     '/etc/vintf/manifest/bluetooth_audio.xml',
     '/etc/vintf/manifest/memtrack-mediatek.xml',
@@ -539,6 +557,8 @@ FROM_SOURCE = {
     '/lib64/android.hardware.usb-V3-ndk.so',
     '/lib64/android.hardware.usb.gadget-V1-ndk.so',
     '/lib64/android.hardware.vibrator-V1-ndk.so',
+    # задача 55: common-V2 ставит платформа (ABI совпадает), V3-ndk — своё правило копирования
+    # в /vendor/lib64/hw (device.mk), поэтому блоб-правил на штатные пути нет
     '/lib64/android.hardware.wifi-V3-ndk.so',
     '/lib64/android.hardware.wifi.common-V2-ndk.so',
     '/lib64/android.hardware.wifi.hostapd-V3-ndk.so',
@@ -687,8 +707,6 @@ FROM_SOURCE = {
     '/lib64/libutils.so',
     '/lib64/libutilscallstack.so',
     '/lib64/libvibratorutils.so',
-    '/lib64/libwifi-hal.so',
-    '/lib64/libwifi-system-iface.so',
     '/lib64/libwpa_client.so',
     '/lib64/libxml2.so',
     '/lib64/libz.so',

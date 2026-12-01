@@ -441,3 +441,10 @@ PRODUCT_PACKAGES += \
 # (device/mediatek/sepolicy_vndr, included in BoardConfig.mk) plus our own vendor dir
 # (device/xiaomi/emerald/sepolicy/vendor) with file_contexts for the stock blobs. The stock
 # /vendor/etc/selinux files are not shipped: the platform's install rules own those paths.
+
+# Задача 55: стоковый android.hardware.wifi-V3-ndk.so (AIDL V3, нужен MTK-HAL из блобов) ставим
+# в /vendor/lib64/hw, а не в /vendor/lib64: штатный путь занимает правило aidl_interface, у которого
+# нет per-version «enabled: false», а /vendor/lib64/hw — тоже search path vendor-неймспейса и правил
+# платформы на него нет. Сам файл лежит в блоб-репозитории (list.py: V3-ndk в FROM_SOURCE).
+PRODUCT_COPY_FILES += \
+    vendor/xiaomi/emerald/proprietary/vendor/lib64/android.hardware.wifi-V3-ndk.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/android.hardware.wifi-V3-ndk.so

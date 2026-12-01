@@ -23,6 +23,11 @@
 # Без vndservicemanager не поднимается ни один vendor-HAL (это менеджер сервисов раздела), без
 # wpa_supplicant/hostapd нет wifi. Найдено 27.11 вторым аудитом — по init-скриптам образа: сервис
 # есть, бинарника нет.
+# Wi-Fi HAL (задача 55): платформенного android.hardware.wifi-service-lazy (AIDL V4) здесь больше
+# нет — он ставил V4-бинарник и V4-VINTF-фрагмент, а его libwifi-hal.so 33 552 Б оказалась заглушкой
+# (HAL падал на "Can not initialize the vendor function pointer table"). Сток 305 держит тот же
+# бинарник как AIDL V3 с настоящей MTK libwifi-hal.so 356 784 Б; всё вернулось блобами
+# (vendor-blobs/list.py). Проверено на телефоне 01.12: RUNTIME PASS.
 # thermal-HAL здесь больше нет (28.11): платформенный android.hardware.thermal-service.mediatek ставил
 # свой VINTF-фрагмент рядом со стоковым thermal-mediatek.xml — оба IThermal/default @3, libvintf
 # отверг манифест устройства целиком (NULL VINTF MANIFEST, все vendor-HAL — SIGABRT). Бинарник,
@@ -38,7 +43,6 @@ PRODUCT_PACKAGES += \
     android.hardware.memtrack-service.mediatek \
     android.hardware.nfc2-service.nxp \
     android.hardware.sensors-service.multihal \
-    android.hardware.wifi-service-lazy \
     vndservicemanager \
     wlan_assistant \
     wpa_supplicant

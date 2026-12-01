@@ -39,6 +39,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 
 
 
+
 # Vendor partition: everything inside the stock OS3.0.305.0.WNFMIXM vendor.img (5222 files, 740 symlinks).
 # Source: a dump whose vendor/ directory is the image unpacked with fsck.erofs; build.prop is not
 # listed (the build writes it from vendor/xiaomi/emerald/vendor.prop). Four files come from the
@@ -49,7 +50,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 # (vendor_dlkm) is not here any more: the platform makes it itself.
 # MODULE=emerald_blob_<name> keeps the file name (stem) while giving the prebuilt module a name no
 # module of the source tree has; MAKE_COPY_RULE_ONLY installs a file without a module.
-# 650 libraries are not listed: the platform installs its own build of them into the vendor image
+# 645 libraries are not listed: the platform installs its own build of them into the vendor image
 # (FROM_SOURCE in vendor-blobs/list.py, see there for why and for the ABI check).
 # The static RROs (/overlay/*.apk) are in the device tree: prebuilts/overlays/.
 vendor/apex/com.google.android.widevine.nonupdatable.apex
@@ -127,6 +128,7 @@ vendor/bin/hw/android.hardware.security.keymint@4.0-service.mitee;MAKE_COPY_RULE
 vendor/bin/hw/android.hardware.thermal-service.mediatek;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/android.hardware.usb-aidl-service.mediatek;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/android.hardware.usb.gadget-aidl-service.mediatek;MAKE_COPY_RULE_ONLY
+vendor/bin/hw/android.hardware.wifi-service-lazy;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/hostapd;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/mt6789/android.hardware.graphics.allocator-V2-service-mediatek.mt6789;SYMLINK=vendor/bin/hw/android.hardware.graphics.allocator-V2-service-mediatek,vendor/bin/hw/android.hardware.graphics.allocator-V2-service-mediatek.mt6789;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/mt6789/camerahalserver;SYMLINK=vendor/bin/hw/camerahalserver;MAKE_COPY_RULE_ONLY
@@ -813,6 +815,7 @@ vendor/etc/init/android.hardware.secure_element@1.2-service-mediatek.rc;MAKE_COP
 vendor/etc/init/android.hardware.security.keymint.mitee@4.0-service.rc;MAKE_COPY_RULE_ONLY
 vendor/etc/init/android.hardware.usb-aidl-service.mediatek.rc
 vendor/etc/init/android.hardware.usb.gadget-aidl-service.mediatek.rc
+vendor/etc/init/android.hardware.wifi-service-lazy.rc;MAKE_COPY_RULE_ONLY
 vendor/etc/init/android.hardware.wifi.supplicant-service.rc
 vendor/etc/init/atcid.rc
 vendor/etc/init/audiocmdservice_atci.rc
@@ -1284,6 +1287,7 @@ vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.mitee.xm
 vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.mitee.xml
 vendor/etc/vintf/manifest/android.hardware.usb-aidl-service.mediatek.xml
 vendor/etc/vintf/manifest/android.hardware.usb.gadget-aidl-service.mediatek.xml
+vendor/etc/vintf/manifest/android.hardware.wifi-service.xml;MAKE_COPY_RULE_ONLY
 vendor/etc/vintf/manifest/dms-service.xml
 vendor/etc/vintf/manifest/dumpstate-xiaomi.xml
 vendor/etc/vintf/manifest/em_hal_service.xml
@@ -4073,6 +4077,8 @@ vendor/lib64/libvsim_mitee.so;MODULE=emerald_blob_libvsim_mitee;DISABLE_DEPS
 vendor/lib64/libwa_dof.so;MODULE=emerald_blob_libwa_dof;DISABLE_DEPS
 vendor/lib64/libwa_rtdof.so;MODULE=emerald_blob_libwa_rtdof;DISABLE_DEPS
 vendor/lib64/libwapi.so;MODULE=emerald_blob_libwapi;DISABLE_DEPS
+vendor/lib64/libwifi-hal.so;MODULE=emerald_blob_libwifi-hal;DISABLE_DEPS
+vendor/lib64/libwifi-system-iface.so;MODULE=emerald_blob_libwifi-system-iface;DISABLE_DEPS
 vendor/lib64/libwifical.so;MODULE=emerald_blob_libwifical;DISABLE_DEPS
 vendor/lib64/libwifinvram.so;MODULE=emerald_blob_libwifinvram;DISABLE_DEPS
 vendor/lib64/libwifinvramdata.so;MODULE=emerald_blob_libwifinvramdata;DISABLE_DEPS
