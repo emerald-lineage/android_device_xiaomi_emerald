@@ -75,6 +75,18 @@ PRODUCT_VENDOR_LINKER_CONFIG_FRAGMENTS += \
 PRODUCT_VENDOR_LINKER_CONFIG_EXCLUDED_STUB_LIBS += \
     libcamera_metadata
 
+# The three camera symlinks of the stock vendor.img whose names contain `@`: soong cannot use those
+# names for a module, so extract-utils leaves them out of proprietary-files.txt and
+# vendor_symlinks/Android.bp writes them by hand. A soong module nobody names in PRODUCT_PACKAGES is
+# never installed - the symlinks were missing from every image of the vendor-v2 line, and without
+# them the linker cannot find the camera implementations: camerahalserver fails with "library
+# vendor.mediatek.hardware.camera.isphal_aidl@1.0-impl.so not found" and no camera device exists
+# (task 57). The target .so files are blob copies in lib64/hw/mt6789 (MAKE_COPY_RULE_ONLY).
+PRODUCT_PACKAGES += \
+    vendor_camera_provider_2_6_impl \
+    vendor_camera_ccap_1_0_impl \
+    vendor_camera_isphal_aidl_1_0_impl
+
 # Files of the vendor partition that our tree provides instead of the stock blob (until 2.23 they were
 # written into the stock image by patch-images.py; the stock copies are excluded in proprietary-files.txt).
 PRODUCT_COPY_FILES += \
