@@ -230,14 +230,6 @@ BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION := 3
 BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
-# HIDL CAS: HIDL is switched off on Android 16 (target-level 202504 > max-level 8 of
-# android.hidl.manager, hwservicemanager disables itself), so the HIDL service
-# android.hardware.cas@1.2-service that base_vendor.mk adds for PRODUCT_SHIPPING_API_LEVEL 33 cannot
-# register at all: it dies every ~5 s ("Error while registering cas service" in crashbuf, 510 crashes
-# in 78 minutes of log on 03.12). It also overrides com.android.hardware.cas, the AIDL APEX the stock
-# 305 vendor ships. Switch the HIDL service off; base_vendor.mk adds the APEX independently.
-TARGET_REQUIRES_HIDL_CAS_HAL := false
-
 # Framework matrices: stock system and product fragments (Xiaomi/MediaTek vendor HALs).
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
     $(DEVICE_PATH)/vintf/framework_compatibility_matrix_system.xml \

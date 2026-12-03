@@ -3,6 +3,19 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# HIDL CAS: HIDL is switched off on Android 16 (target-level 202504 > max-level 8 of
+# android.hidl.manager, hwservicemanager disables itself), so the HIDL service
+# android.hardware.cas@1.2-service that base_vendor.mk adds for PRODUCT_SHIPPING_API_LEVEL 33 cannot
+# register at all: it dies every ~5 s ("Error while registering cas service" in crashbuf, 510 crashes
+# in 78 minutes of log on 03.12). It also overrides com.android.hardware.cas, the AIDL APEX the stock
+# 305 vendor ships. Switch the HIDL service off; base_vendor.mk adds the APEX independently.
+#
+# The switch has to be set here, not in BoardConfig.mk: product makefiles are evaluated first
+# (build/make/core/envsetup.mk:351, product_config.mk) and BoardConfig only after them (:367,
+# board_config.mk), so a value set there is still empty when base_vendor.mk is read. The line must
+# stay above the first inherit-product, because base_vendor.mk comes in through it.
+TARGET_REQUIRES_HIDL_CAS_HAL := false
+
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
