@@ -404,11 +404,22 @@ $(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 
 # The vendor partition is the stock 305 file set, built from the blobs in vendor/xiaomi/emerald, except
 # for the paths the platform installs there itself (base_vendor, media_vendor, handheld_vendor: toybox
-# and the shell utilities, the soundfx effect libraries, libril, the default HALs, the vintf
-# compatibility matrix, init and dumpsys, and the AIDL/HIDL interface libraries every vendor module
-# depends on). Those paths are not shipped as blobs at all - `FROM_SOURCE` in vendor-blobs/list.py,
-# 25.11: two install rules for one path is a kati error, and `overrides` of a phony module does not
-# remove the platform's install rule (soong still emits it, only fsgen packing drops the module).
+# and the shell utilities, the effect wrapper libraries (libbundlewrapper, libdownmix, libeffectproxy),
+# libril, the default HALs, the vintf compatibility matrix, init and dumpsys, and the AIDL/HIDL
+# interface libraries every vendor module depends on). Those paths are not shipped as blobs at all -
+# `FROM_SOURCE` in vendor-blobs/list.py, 25.11: two install rules for one path is a kati error, and
+# `overrides` of a phony module does not remove the platform's install rule (soong still emits it, only
+# fsgen packing drops the module).
+#
+# The 14 sound effect implementations that the stock audio_effects_config.xml names (equalizer,
+# bassboost, virtualizer, preset/environmental reverb, downmix, dynamics processing, reverb, volume,
+# loudness enhancer, haptic generator, visualizer, extension) are the one exception since 03.12 (B22):
+# they are blobs again, and the same-named platform modules are disabled in the forks
+# (hardware/interfaces/audio/aidl/default, frameworks/av/media/libeffects). Without them the effect
+# HAL could only load the Dolby DAP: the libs are dlopen'ed from the config, so the DT_NEEDED audit
+# does not see them. The stock effect HAL is AIDL V3 and these blobs are built against V3, while the
+# platform builds V4, whose Range added an EraserRange array - a V4 library would hand the V3 service
+# a descriptor it reads with the wrong layout.
 
 # Платформенные библиотеки, которые сток 305 содержал в разделе, а мы не просили (98 модулей,
 # обоснование и правило — в самом файле).
