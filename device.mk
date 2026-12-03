@@ -428,6 +428,60 @@ PRODUCT_PACKAGES += \
     android.hardware.usb.accessory.prebuilt.xml \
     android.hardware.usb.host.prebuilt.xml
 
+# Объявления возможностей (frameworks/native/data/etc): сток 305 держал их в /vendor/etc/permissions,
+# а платформа их сама не ставит — собранный из блобов vendor вышел без них (03.12). Цена: без
+# android.hardware.telephony.ims PhoneFactory не создаёт ImsResolver вовсе ("IMS is not supported on
+# this device, skipping ImsResolver") — VoLTE не регистрируется и звонки идут только через CS/2G;
+# без android.hardware.bluetooth_le, software.verified_boot и device_id_attestation приложения не
+# видят BLE, подтверждения загрузки и аттестации. Модули soc_specific: ставятся теми же именами
+# *.prebuilt.xml в /vendor/etc/permissions и побайтово равны стоку (как USB выше).
+# android.hardware.hardware_keystore.xml сюда не входит: модуль объявляет KeyMint 500, а сток 305 и
+# наш HAL (mitee) — 400, поэтому стоковый файл кладётся копией ниже.
+PRODUCT_PACKAGES += \
+    android.hardware.audio.low_latency.prebuilt.xml \
+    android.hardware.bluetooth_le.prebuilt.xml \
+    android.hardware.consumerir.prebuilt.xml \
+    android.hardware.faketouch.prebuilt.xml \
+    android.hardware.location.gps.prebuilt.xml \
+    android.hardware.sensor.accelerometer.prebuilt.xml \
+    android.hardware.sensor.compass.prebuilt.xml \
+    android.hardware.sensor.gyroscope.prebuilt.xml \
+    android.hardware.sensor.light.prebuilt.xml \
+    android.hardware.sensor.proximity.prebuilt.xml \
+    android.hardware.sensor.stepcounter.prebuilt.xml \
+    android.hardware.sensor.stepdetector.prebuilt.xml \
+    android.hardware.telephony.ims.prebuilt.xml \
+    android.hardware.touchscreen.multitouch.distinct.prebuilt.xml \
+    android.hardware.vulkan.compute-0.prebuilt.xml \
+    android.hardware.vulkan.level-1.prebuilt.xml \
+    android.hardware.vulkan.version-1_3.prebuilt.xml \
+    android.hardware.wifi.passpoint.prebuilt.xml \
+    android.software.device_id_attestation.prebuilt.xml \
+    android.software.ipsec_tunnels.prebuilt.xml \
+    android.software.verified_boot.prebuilt.xml \
+    features_com.android.virt.xml \
+    handheld_core_hardware.prebuilt.xml
+
+# Key attestation: сток 305 объявляет android.hardware.hardware_keystore version=400 (KeyMint у нас
+# V4, mitee), а платформенный модуль android.hardware.hardware_keystore.xml ставит 500 — его не берём.
+# Стоковый файл кладём копией под своим именем: SystemConfig читает все *.xml в /etc/permissions,
+# имя файла для объявления возможностей не важно. Путь модуля (без _v400) не трогаем, чтобы не было
+# дубля правила.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/permissions/android.hardware.hardware_keystore_v400.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.hardware_keystore_v400.xml
+
+# VINTF-фрагмент AIDL BluetoothAudio HAL (android.hardware.bluetooth.audio V5): без него servicemanager
+# отвергает регистрацию IBluetoothAudioProviderFactory с -3 (VINTF declaration error), ModuleBluetooth
+# пишет "Failed to create bluetooth audio provider factory", наушники подключаются, но звука нет
+# (проверено на телефоне 03.12: с файлом сервис появляется). Провайдер даёт стоковый MTK audio HAL
+# (android.hardware.bluetooth.audio-impl-mediatek); платформенный модуль объявил бы V6.
+# Имя файла — bluetooth_audio_mtk.xml, а не стоковое: на путь .../bluetooth_audio.xml у платформы есть
+# безусловное правило copy-vintf-manifest-checked от android.hardware.bluetooth.audio-impl (он в
+# PRODUCT_PACKAGES не входит, но правило есть) — одноимённый PRODUCT_COPY_FILES дал бы дубль kati.
+# assemble_vintf читает все *.xml каталога, имя не важно; содержимое побайтово стоковое (370 Б).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/vintf/bluetooth_audio_mtk.xml:$(TARGET_COPY_OUT_VENDOR)/etc/vintf/manifest/bluetooth_audio_mtk.xml
+
 # `vendor.usb.controller` стоковый rc выставляет сам (post-fs); здесь то же значение и раньше — так
 # было и до task 54, менять не стали (ранняя установка тому же значению не мешает).
 PRODUCT_VENDOR_PROPERTIES += vendor.usb.controller=musb-hdrc
