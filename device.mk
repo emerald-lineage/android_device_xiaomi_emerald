@@ -353,6 +353,20 @@ PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.mcp.server.enabled=false \
     bluetooth.profile.vcp.controller.enabled=false
 
+# HFP offload и LE Audio: стоковая библиотека libbluetooth_audio_session_aidl_mtk.so (в образе из
+# блобов) читает пять конфигурационных файлов по жёстко прописанным plain-именам
+# /vendor/etc/aidl/{hfp,le_audio}/…, а в образе с 2.23 лежат только *_mtk-копии, поэтому HFP offload
+# и LE Audio не получают конфигурацию (B26, остаток B22). Файлы ставит платформа (prebuilt_etc в
+# hardware/interfaces/bluetooth/audio/utils), но модулей не было в PRODUCT_PACKAGES.
+# PRODUCT_COPY_FILES не годится: install-правило на каждый из пяти путей уже есть в
+# out/soong/installs-lineage_emerald.mk (дубль kati).
+PRODUCT_PACKAGES += \
+    hfp_codec_capabilities_xml \
+    aidl_audio_set_configurations_bfbs \
+    aidl_audio_set_scenarios_bfbs \
+    aidl_default_audio_set_configurations_json \
+    aidl_default_audio_set_scenarios_json
+
 # Log only warnings and errors from three stock components that log many lines a second at info
 # and debug level: the display ambient light algorithm (libsensor-displayalgo, every light sample),
 # the sensors multihal's HfLooper ("sensor N = ...") and the MediaTek hwcomposer. Tested on
