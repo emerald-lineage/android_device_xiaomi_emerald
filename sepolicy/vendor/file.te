@@ -35,3 +35,8 @@ type sysfs_mimdtrigger, fs_type, sysfs_type;
 # B47 P0: рабочие данные HAL камеры (/data/vendor/camera: OIS/dcal/model/dof_mecp).
 # Сток 305 объявляет тот же тип и размечает каталог им (vendor_file_contexts:1017).
 type camera_vendor_data_file, file_type, data_file_type;
+
+# B67: /data/vendor/mi_ic — данные MI_IC/MI_RIC (сток 305 vendor_file_contexts:1013,
+# тип mi_ic_data_file из стокового CIL: file_type + data_file_type).
+# AVC: MI_RIC setattr на каталоге, сейчас он vendor_data_file.
+type mi_ic_data_file, file_type, data_file_type;

@@ -45,3 +45,13 @@ allow mi_ric vendor_toolbox_exec:file { read getattr execute open execute_no_tra
 allow mi_ric vendor_file:file execute_no_trans;
 allow mi_ric self:capability { chown fsetid sys_resource };
 allow mi_ric self:perf_event { open cpu kernel tracepoint read write };
+
+# --- B67: типы, которых не было в B21 (отброшены тогда), теперь есть; правила — сток 305.
+# gsort: AVC open/read/write на /dev/block/sdc70 = by-name/gsort (числа MI_RIC: пишет
+# ddr_gsort_partition). Метка — file_contexts (gsort_block_device).
+allow mi_ric gsort_block_device:blk_file { read write open };
+allow mi_ric gsort_block_device:lnk_file { read write open };
+# /data/vendor/mi_ic: AVC setattr на каталоге (сейчас vendor_data_file). Сток: те же права
+# на mi_ic_data_file (blk_file-правило стока не переносим — в AVC его нет).
+allow mi_ric mi_ic_data_file:dir { write setattr add_name remove_name search };
+allow mi_ric mi_ic_data_file:file { read write create getattr setattr append unlink open };

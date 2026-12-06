@@ -32,3 +32,16 @@ binder_call(mnld, servicemanager)
 # system_server опрашивает citsensor HAL (AVC 115×call; сток: ровно это)
 allow system_server vendor_hal_citsensorservice_xiaomi_service:service_manager find;
 binder_call(system_server, vendor_hal_citsensorservice_xiaomi_default)
+
+# --- B67: initprop_bin — стоковый сервис identity (init.mt6789.rc:1220, запуск по
+# vendor.service.nvram_init=Ready) выставлял ro.vendor.oem.*. В стоке у него свой домен
+# (vendor CIL: type initprop_bin + initprop_bin_exec, init_daemon_domain, 59 правил);
+# у нас метки не было, и init исполнял его сам: AVC init → vendor_file execute/execute_no_trans,
+# затем запись nvram из init-домена. Тип/домен — дословно стоковые.
+type initprop_bin, domain;
+type initprop_bin_exec, exec_type, file_type, vendor_file_type;
+init_daemon_domain(initprop_bin)
+# nvram: AVC init → nvram_device:blk_file write (comm=initprop_bin); сток даёт те же три права.
+allow initprop_bin nvram_device:blk_file { read write open };
+# ro.vendor.oem.* — метка стока vendor_initprop_bin_prop (property_contexts).
+set_prop(initprop_bin, vendor_initprop_bin_prop)

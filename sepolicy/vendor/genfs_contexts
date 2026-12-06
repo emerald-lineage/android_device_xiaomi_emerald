@@ -72,3 +72,9 @@ genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-0055/power_supply/bms/
 # eara_io опрашивает UFS auto_hibern8; сток размечает только block-устройства ufshci, но правило
 # домена на sysfs_devices_block у него есть (cil:7234) — кладём узел в ту же метку.
 genfscon sysfs /devices/platform/soc/11270000.ufshci/auto_hibern8                  u:object_r:sysfs_devices_block:s0
+
+# --- B67: system_suspend читает name у wakeup16 (AVC 4×open/read, путь
+# /sys/devices/platform/soc/11017000.i2c/i2c-5/5-0062/wakeup/wakeup16/name).
+# В стоке 305 этот каталог размечен целиком (genfscon .../5-0062/wakeup → sysfs_wakeup);
+# у нас была строка только для 5-0061. У платформенного system_suspend правило на sysfs_wakeup есть.
+genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/wakeup               u:object_r:sysfs_wakeup:s0

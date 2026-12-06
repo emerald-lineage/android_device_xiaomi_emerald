@@ -79,3 +79,24 @@ vendor.panel.                  u:object_r:vendor_panel_info_prop:s0
 # Наиболее длинный префикс побеждает, vendor.sys.thermal.data.path выше сохраняет vendor_thermal_prop.
 vendor.sys.thermal.                    u:object_r:vendor_thermal_prop:s0
 vendor.boostfwk.rescue.checkpoint      u:object_r:vendor_mtk_boostfwk_prop:s0
+# B67: mtk_hal_power пишет vendor.boostfwk.scroll.duration.h (AVC set, 2×);
+# сток 305 vendor_property_contexts:592 — отдельный vendor_mtk_boostfwk_scroll_duration_h_prop,
+# которого в публичной MTK-политике нет. Метка — существующий тип семейства boostfwk: у
+# mtk_hal_power set_prop на него уже есть (b65_enforcing_gaps.te), состав читателей тот же
+# (mtk_core_property_type). Новый тип ради имени не заводим.
+vendor.boostfwk.scroll.duration.h      u:object_r:vendor_mtk_boostfwk_prop:s0
+
+# B67: свойства initprop_bin (сток 305 vendor_property_contexts:565-571). Пишет сам initprop_bin
+# (отдельный домен, avc_fixes.te); без метки set уходит в vendor_default_prop, где ему не место.
+ro.vendor.oem.sno                      u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.psno                     u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.imei                     u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.imei1                    u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.imei2                    u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.boot.hwc                     u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.boot.hwversion               u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.boot.hwlevel                 u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.wifimac                  u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.btmac                    u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.ril.factory_id               u:object_r:vendor_initprop_bin_prop:s0
+ro.vendor.oem.ctacode                  u:object_r:vendor_initprop_bin_prop:s0

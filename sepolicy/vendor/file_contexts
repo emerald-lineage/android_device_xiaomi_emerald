@@ -155,3 +155,21 @@
 # camerahalserver. Метку ставит init: restorecon --recursive --skip-ce /data в post-fs-data
 # (init.rc:1089), а для первой загрузки — rootdir/etc/init/emerald_tuning.rc.
 /data/vendor/camera(/.*)?           u:object_r:camera_vendor_data_file:s0
+
+# --- B67: разметка, подтверждённая AVC-снимком B66 (logcat 06.12 22:22) и стоком 305.
+# 1) Сокеты init создаёт через setfscreatecon по file_contexts; без строки объект получает
+#    socket_device, и create/setattr отклоняются (init → socket_device:sock_file, 6 отказов).
+#    bip_socket: тип уже был (device/mediatek/sepolicy_vndr file.te), строки для имени
+#    /dev/socket/bip_socket не было (сток размечает /dev/socket/bip — там тот же дефект).
+/dev/socket/audio_hw_socket        u:object_r:audio_socket:s0
+/dev/socket/frs_socket(/.*)?       u:object_r:frs_socket:s0
+/dev/socket/bip_socket             u:object_r:bip_socket:s0
+# 2) initprop_bin: исполнялся из init-домена (init → vendor_file execute/execute_no_trans);
+#    сток 305 vendor_file_contexts:90 → initprop_bin_exec (отдельный домен, avc_fixes.te).
+/(vendor|system/vendor)/bin/initprop_bin    u:object_r:initprop_bin_exec:s0
+# 3) /data/vendor/mi_ic (сток 305 vendor_file_contexts:1013): MI_RIC делает setattr на каталоге,
+#    MI_IC читает imei.txt/mi_ic.log; сейчас оба видят родовой vendor_data_file.
+/data/vendor/mi_ic(/.*)?           u:object_r:mi_ic_data_file:s0
+# 4) gsort — раздел MI_RIC (сток 305 vendor_file_contexts:1473); AVC open/read/write на
+#    /dev/block/sdc70 = by-name/gsort под родовым block_device.
+/dev/block/by-name/gsort           u:object_r:gsort_block_device:s0
