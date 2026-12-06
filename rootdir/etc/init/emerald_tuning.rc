@@ -16,12 +16,27 @@ on boot
     write /proc/sys/vm/page-cluster 0
 
 # B47 P0: /data/vendor/camera (OIS/dcal/model). Каталог создаёт стоковый
-# vendor/etc/init/hw/init.project.rc в post-fs-data, а init.rc делает
-# restorecon --recursive --skip-ce /data раньше vendor-rc (порядок rc-файлов не
-# гарантирован). Без явного restorecon каталог на первой загрузке после смены политики
-# получил бы родительскую метку vendor_data_file вместо camera_vendor_data_file
-# (file_contexts), и camerahalserver словил бы AVC на создание файлов.
-# mkdir идемпотентен: если каталог уже создан стоковым rc, права не меняются.
+# vendor/etc/init/hw/init.project.rc в post-fs-data с теми же режимом и владельцем
+# (mkdir /data/vendor/camera 0777 system camera). При текущем порядке наша пара
+# mkdir + restorecon_recursive избыточна: init.rc:1089 выполняет
+# restorecon --recursive --skip-ce /data уже после стоковых post-fs-data команд и сам
+# перемаркирует каталог в camera_vendor_data_file. Оставляем её как страховку на случай
+# изменения порядка или состава стоковых rc: без неё каталог мог бы остаться с
+# родительской меткой vendor_data_file, и camerahalserver получил бы AVC на создание
+# файлов.
+#
+# B49 (по B48 §3.1-3.3): mkdir в init Android 16 НЕ идемпотентен по правам — для уже
+# существующего каталога init делает lchown/fchmodat под запрошенные mode/owner
+# (builtins.cpp:394-438). Здесь это безопасно: наши аргументы совпадают со стоковыми
+# init.project.rc:44,85 по режиму, владельцу и итоговому пути (на :44 путь записан
+# с завершающим «/», это тот же каталог).
+# Порядок rc: init.rc:10 импортирует /vendor/etc/init/hw/init.mt6789.rc (а тот —
+# init.project.rc) в начале разбора, поэтому стоковые post-fs-data команды идут раньше
+# restorecon --recursive --skip-ce /data (init.rc:1089). emerald_tuning.rc из
+# /system_ext/etc/init обрабатывается позже init.rc и стоковых vendor-команд, но раньше
+# /vendor/etc/init, /odm и /product (init.cpp:358-365). Пара mkdir+restorecon_recursive
+# остаётся корректной и порядконезависимой: каталог в любом случае получит
+# camera_vendor_data_file, а стоковый mkdir метку не сбрасывает.
 on post-fs-data
     mkdir /data/vendor/camera 0777 system camera
     restorecon_recursive /data/vendor/camera

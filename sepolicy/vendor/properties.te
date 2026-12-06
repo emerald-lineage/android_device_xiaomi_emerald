@@ -30,6 +30,19 @@ get_prop(shell, vendor_panel_color_prop)
 allow mtk_hal_camera vendor_mtkcam_prop:property_service set;
 get_prop(mtk_hal_camera, vendor_mtkcam_prop)
 
+# --- B49 fix (B48 §4.2): /vendor/build.prop грузится с контекстом vendor_init
+# (property_service.cpp:722-731,804). Без этого vendor.camera.mdp.cz.enable и
+# vendor.camera.mdp.dre.enable не загрузятся под Enforcing после перемаркировки
+# в vendor_mtkcam_prop. Нужен только set: чтение этих свойств vendor_init не требуется.
+#
+# B51 (B50 F10): это сознательное отклонение от стока 305. В стоковой политике правила
+# vendor_init -> vendor_mtkcam_prop set нет (есть только для соседнего
+# vendor_mtk_camera_prop, vendor_sepolicy.cil:13611-13612). Добавляем его, чтобы сохранить
+# значения vendor.camera.mdp.cz.enable=1 и vendor.camera.mdp.dre.enable=1 из
+# /vendor/build.prop: при загрузке build.prop init проверяет право set от vendor_init,
+# и без правила эти значения под Enforcing не установились бы.
+allow vendor_init vendor_mtkcam_prop:property_service set;
+
 # --- B47 P0: vendor_panel_info_prop (vendor.panel.vendor=23).
 # Сток 305: пишет vendor_touch_init_shell (15790), читают system_server (15822),
 # system_app (15810), fingerprint (17156). set_prop включает get_prop и сокет property.

@@ -19,4 +19,6 @@ set_prop(panelcolor_bin, vendor_panel_color_prop)
 
 # /proc/tp_lockdown_info у нас размечен точным типом (genfs_contexts, B31), поэтому
 # вместо широкого стокового allow panelcolor_bin proc:file даём правило на proc_tp_lockdown.
-allow panelcolor_bin proc_tp_lockdown:file r_file_perms;
+# B49 (B48 §6.3): ровно { open read } — как сток 305 (vendor_sepolicy.cil:11898,
+# "file (read open)") и фактические AVC B46 (init -> proc_tp_lockdown только open/read).
+allow panelcolor_bin proc_tp_lockdown:file { open read };

@@ -54,5 +54,7 @@ vendor.camera.                 u:object_r:vendor_mtkcam_prop:s0
 persist.vendor.camera.         u:object_r:vendor_mtkcam_prop:s0
 
 # --- B47 P0. Панель/тач (сток 305 vendor_property_contexts:1069).
-# Более специфичная строка vendor.panel.color выше сохраняет vendor_panel_color_prop.
+# B49 (B48 §2.4): libselinux выбирает НАИБОЛЕЕ ДЛИННЫЙ подходящий префикс, а не строку
+# «выше/ниже» в файле. vendor.panel.color (18 символов) длиннее vendor.panel. (13),
+# поэтому сохраняет vendor_panel_color_prop независимо от порядка строк.
 vendor.panel.                  u:object_r:vendor_panel_info_prop:s0

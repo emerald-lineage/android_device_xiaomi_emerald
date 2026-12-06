@@ -38,11 +38,19 @@ allow hal_misys_vendor_default hal_misyscore_default:binder { call transfer };
 allow hal_misyscore_default hal_misys_vendor_default:fd use;
 allow hal_misys_vendor_default hal_misyscore_default:fd use;
 
-# Диагностика MiSysCore. Из стоковых 14 правил домена (vendor_sepolicy.cil: 1-я часть)
-# переносим только те, чьи типы есть в нашей политике: aee_exp_vendor_file и
-# expdb_block_device. Остальные цели стока (blackbox/minidump/rescue/ramdump/
-# super_block_device, minidump_data_file) у нас не объявлены — это отдельная работа,
-# в P0 не входит; их отсутствие даст AVC только при вызове dump-функций.
+# Диагностика MiSysCore. Из стоковых 14 правил домена переносим в P0 только
+# aee_exp_vendor_file (dir/file read) и expdb_block_device. В скомпилированной политике
+# стока эти 14 allow лежат не одним блоком: vendor_sepolicy.cil 16193-16195, 16275,
+# 16279, 16281-16289.
+#
+# B51 (B50 F3): super_block_device в нашей политике ЕСТЬ (plat_sepolicy.cil, dev_type),
+# вопреки формулировке B47. neverallow на block_device / block_device:blk_file к
+# super_block_device не относится: block_device — отдельный тип, а не атрибут, и
+# super_block_device в его цель не входит. Стоковые dump-расширения
+# (super_block_device:blk_file, setattr на aee_exp_vendor_file, block_device:dir) —
+# необязательные: B46 не показывает их вызовов у MiSysCore. Сознательно оставлены
+# за пределами P0 (не добавляем «на всякий случай»); их отсутствие даст AVC только
+# при реальном вызове dump-функций.
 allow hal_misyscore_default aee_exp_vendor_file:dir r_dir_perms;
 allow hal_misyscore_default aee_exp_vendor_file:file r_file_perms;
 allow hal_misyscore_default expdb_block_device:blk_file r_file_perms;

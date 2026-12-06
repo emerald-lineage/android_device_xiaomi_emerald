@@ -16,10 +16,14 @@ vendor_public_prop(vendor_touchfeature_prop)
 vendor_public_prop(vendor_panel_color_prop)
 
 # --- B47 P0: свойства камеры (сток 305 vendor_property_contexts:935,938,939).
-# В стоке тип входит в vendor_restricted_property_type + mtk_core_property_type.
-# mtk_core_property_type (у нас он даёт get_prop всем доменам) сознательно НЕ добавляем:
-# по B46 эти свойства нужны только camerahalserver, широкое чтение не подтверждено.
+# B49 (B48 §4.3): восстанавливаем стоковую ширину чтения. В стоке тип входит в
+# vendor_restricted_property_type + mtk_core_property_type (vendor_sepolicy.cil:1101,1291),
+# а mtk_core_property_type читают все домены (в стоке vendor_sepolicy.cil:7098; у нас —
+# get_prop(domain, …) в device/mediatek/sepolicy_vndr/base/vendor/domain.te). Без этого читателем остался бы
+# только mtk_hal_camera, то есть чтение сузилось бы относительно и стока, и текущего
+# vendor_default_prop (B48 §2.5).
 vendor_restricted_prop(vendor_mtkcam_prop)
+typeattribute vendor_mtkcam_prop mtk_core_property_type;
 
 # --- B47 P0: панель (сток 305 vendor_property_contexts:1069, vendor_public_prop).
 # vendor.panel.vendor=23, vendor.panel.display=12, vendor.panel.touch_vendor=3.
