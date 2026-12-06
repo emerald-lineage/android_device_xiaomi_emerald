@@ -27,9 +27,11 @@ allow mtk_hal_power thermal_core_data_file:dir r_dir_perms;
 # (file read write open) — тот же узел, у нас одна общая метка.
 allow hal_sensors_default sysfs_touch_hostprocess:dir r_dir_perms;
 allow hal_sensors_default sysfs_touch_hostprocess:file { read write open };
-# датчики находят audio HAL (1 AVC find; в стоке find у hal_audio_service есть только у bluetooth,
-# здесь — реальная потребность, видимая в AVC). binder call уже даётся в avc_fixes.te:20.
-allow hal_sensors_default hal_audio_service:service_manager find;
+# find на hal_audio_service давать нельзя: hal_attribute_service(hal_audio, hal_audio_service)
+# в system/sepolicy/private/hal_audio.te — neverallow для всех, кроме hal_audio_client (сборка B64
+# упала именно на этом). На стоке сенсоры тоже не входят в hal_audio_client, т.е. там этот find
+# так же отбивается и датчики работают — поведение оставляем стоковым, только гасим аудит.
+dontaudit hal_sensors_default hal_audio_service:service_manager find;
 
 # --- hal_fingerprint_default (2 AVC): resolution_factor в touch_dev (сток: file read open)
 allow hal_fingerprint_default sysfs_touch_hostprocess:file { read open };
