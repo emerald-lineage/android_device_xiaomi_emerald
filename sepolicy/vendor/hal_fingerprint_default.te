@@ -39,7 +39,11 @@ binder_call(hal_fingerprint_default, mtk_hal_power)
 # так) и отдельно имеет `find` на hal_power_service (AOSP power HAL). У нас метка MTK
 # сервиса — hal_power_service, поэтому нужен именно этот find; binder_call к обоим
 # доменам уже добавлен в B31. Второй find (touchfeature) совпадает со стоком дословно.
-allow hal_fingerprint_default hal_power_service:service_manager find;
+# B59: прямой `allow ... hal_power_service:service_manager find` платформенный
+# neverallow не пропускает (private/hal_power.te:6, hal_attribute_service). Штатный
+# путь — hal_client_domain: он даёт атрибут hal_power_client, а с ним find на
+# hal_power_service из hal_attribute_service, и выводит домен из-под neverallow.
+hal_client_domain(hal_fingerprint_default, hal_power)
 allow hal_fingerprint_default hal_touchfeature_xiaomi_service:service_manager find;
 
 # B31: Udfps (platform_app) вызывает IXiaomiFingerprint (AVC 5×call, сервис без context)
