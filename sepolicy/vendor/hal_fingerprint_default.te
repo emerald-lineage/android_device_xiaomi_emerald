@@ -29,6 +29,19 @@ binder_call(hal_fingerprint_default, hal_touchfeature_xiaomi_default)
 # B31: FOD-hint в MTK power HAL (AVC 6×call)
 binder_call(hal_fingerprint_default, mtk_hal_power)
 
+# --- B55 (F, отдельно от основных шести). B54 §6: до Enforcing-окна fingerprint HAL
+# не мог найти два сервиса FOD-пути (permissive=1, 13:53):
+#   vendor.xiaomi.hw.touchfeature.ITouchFeature/default (hal_touchfeature_xiaomi_service);
+#   vendor.mediatek.hardware.mtkpower.IMtkPowerService/default — у нас он размечен
+#   hal_power_service (device/mediatek/sepolicy_vndr/base/vendor/service_contexts:18).
+# В стоке 305 для FOD-пути есть обе возможности: hal_fingerprint_default входит в
+# hal_mtk_power_client (find mtk_hal_power_service, сток метит IMtkPowerService именно
+# так) и отдельно имеет `find` на hal_power_service (AOSP power HAL). У нас метка MTK
+# сервиса — hal_power_service, поэтому нужен именно этот find; binder_call к обоим
+# доменам уже добавлен в B31. Второй find (touchfeature) совпадает со стоком дословно.
+allow hal_fingerprint_default hal_power_service:service_manager find;
+allow hal_fingerprint_default hal_touchfeature_xiaomi_service:service_manager find;
+
 # B31: Udfps (platform_app) вызывает IXiaomiFingerprint (AVC 5×call, сервис без context)
 allow platform_app vendor_hal_fingerprint_service_xiaomi:service_manager find;
 binder_call(platform_app, hal_fingerprint_default)

@@ -33,3 +33,11 @@ vendor.tms.tmsnfc_aidl.ITmsNfc/default                            u:object_r:tms
 # но их имена не были размечены. add_service в hal_misys_vendor.te/hal_mitee.te уже есть.
 vendor.xiaomi.hardware.mtkblackbox.IMtkblackboxImpl/default        u:object_r:hal_misys_vendor_service:s0
 vendor.xiaomi.hardware.misauth.IMiSharedAuth/default               u:object_r:hal_mrm_service:s0
+
+# --- B55 (B54 AVC service_manager find, untrusted_app_34). На телефоне зарегистрированы
+# codec2-инстансы default, default9, software; платформа (plat_service_contexts:70-73)
+# размечает default/default1/default2/software, а стоковый vendor-инстанс default9 — нет.
+# Тип платформенный (system/sepolicy/public/service.te:308); find у untrusted_app,
+# platform_app и priv_app на hal_codec2_service уже есть в платформенной политике,
+# поэтому достаточно одной строки — без новых allow в нашем домене.
+android.hardware.media.c2.IComponentStore/default9                 u:object_r:hal_codec2_service:s0

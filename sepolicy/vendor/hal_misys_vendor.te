@@ -73,10 +73,16 @@ allow hal_misys_vendor_default mnt_vendor_file:file create_file_perms;
 allow hal_misys_vendor_default persist_data_file:dir create_dir_perms;
 allow hal_misys_vendor_default persist_data_file:file create_file_perms;
 allow hal_misys_vendor_default vendor_data_file:dir { search write add_name };
-allow hal_misys_vendor_default vendor_data_file:file { read write create getattr setattr open };
-# B31: поток ChargerLogger дописывает /data/vendor/charge_logger/charge_logger_a.csv
-# (AVC 93×append). Файл теперь размечен charge_log_file (file_contexts), не vendor_data_file;
-# правило только на append, без остальных прав vendor_data_file.
+# B55 (B54 AVC 22×append): append обязателен отдельно от write — ядро проверяет его при
+# open(O_APPEND). Сток 305 даёт этому домену write/create на vendor_data_file, но не append,
+# поэтому в стоке тот же отказ был бы безвредным (потеря лога). Новых целей правило не
+# добавляет: append — часть уже разрешённой записи в vendor_data_file.
+allow hal_misys_vendor_default vendor_data_file:file { read write create getattr setattr open append };
+# B31: поток ChargerLogger (бинарник /vendor/bin/charge_logger) дописывает
+# /data/vendor/charge_logger/charge_logger_a.csv; этот путь размечен charge_log_file.
+# B55: hypsys_vendor (hal_misys_vendor_default) пишет ОДНОИМЁННЫЙ файл в другое место —
+# /data/vendor/bsplog/charge/charge_logger/charge_logger_a.csv (строки в /vendor/bin/hypsys_vendor);
+# у этого пути метки нет, он остаётся vendor_data_file, отсюда append выше.
 allow hal_misys_vendor_default charge_log_file:file { getattr open append };
 allow hal_misys_vendor_default aee_exp_vendor_file:dir create_dir_perms;
 allow hal_misys_vendor_default aee_exp_vendor_file:file create_file_perms;

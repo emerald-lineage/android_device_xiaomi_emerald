@@ -53,6 +53,22 @@ persist.vendor.camera          u:object_r:vendor_mtk_camera_prop:s0
 vendor.camera.                 u:object_r:vendor_mtkcam_prop:s0
 persist.vendor.camera.         u:object_r:vendor_mtkcam_prop:s0
 
+# --- B55 (B54 AVC property_service set). Точное имя, которое camerahalserver ставит
+# под Enforcing; в стоке 305 отдельной метки у него нет, поэтому оно попадало в
+# vendor_default_prop, куда камере set не разрешён (и не должен быть).
+# Тип — стоковый vendor_mtk_camera_prop: set для mtk_hal_camera уже есть в
+# device/mediatek/sepolicy_vndr/base/vendor/mtk_hal_camera.te (set_prop), чтение — как у
+# остальных mtk camera props (mtk_core_property_type). Свойство — внутренний
+# переключатель камеры (libmtkcam_device3_app.so).
+vendor.debug.configurestreams.start.its  u:object_r:vendor_mtk_camera_prop:s0
+# B55 (после review): persist.camera.dualcal.state НЕ размечен здесь осознанно.
+# Vendor property_contexts проходят check_prop_prefix --strict; "persist.camera."
+# разрешён только при shipping API <= R (system/sepolicy/build/soong/selinux_contexts.go:
+# 359-391), у нас PRODUCT_SHIPPING_API_LEVEL=33. В стоке 305 метки тоже нет, т.е.
+# отказ #4 остаётся ровно как в стоке и на загрузку/камеру не влияет (B54: камера
+# работала; свойство — состояние dualcal). Метку для него можно завести только в
+# system_ext/platform, это вне рамок B55.
+
 # --- B47 P0. Панель/тач (сток 305 vendor_property_contexts:1069).
 # B49 (B48 §2.4): libselinux выбирает НАИБОЛЕЕ ДЛИННЫЙ подходящий префикс, а не строку
 # «выше/ниже» в файле. vendor.panel.color (18 символов) длиннее vendor.panel. (13),
