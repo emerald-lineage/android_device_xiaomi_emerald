@@ -1,0 +1,14 @@
+# B65 — второй пакет под Enforcing (AVC-снимок после B64, 06.12 20:49: 119 отказов в системных
+# доменах). Здесь только то, что видно в AVC и совпадает со стоком 305; метки сервисов и свойств —
+# в service_contexts/property_contexts этого же каталога и в base/vendor MTK (service.te) отдельным
+# пакетом правок.
+
+# mnld и citsensor ищут системный сенсор-сервис. Сток 305 даёт ровно эти два allow
+# (vendor_sepolicy.cil: mnld fwk_sensor_service find, vendor_hal_citsensorservice_xiaomi_default
+# fwk_sensor_service find); у нас их не было (по 1 AVC).
+allow mnld fwk_sensor_service:service_manager find;
+allow vendor_hal_citsensorservice_xiaomi_default fwk_sensor_service:service_manager find;
+
+# mtk_hal_power пишет vendor.boostfwk.rescue.checkpoint (AVC 1×set property_service).
+# Свойство размечено vendor_mtk_boostfwk_prop (property_contexts), тип уже есть в MTK property.te.
+set_prop(mtk_hal_power, vendor_mtk_boostfwk_prop)

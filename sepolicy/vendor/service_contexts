@@ -41,3 +41,6 @@ vendor.xiaomi.hardware.misauth.IMiSharedAuth/default               u:object_r:ha
 # platform_app и priv_app на hal_codec2_service уже есть в платформенной политике,
 # поэтому достаточно одной строки — без новых allow в нашем домене.
 android.hardware.media.c2.IComponentStore/default9                 u:object_r:hal_codec2_service:s0
+
+# B65: fastswitch AIDL (сток 305 vendor_service_contexts:14)
+vendor.mediatek.hardware.nps.nos.fastswitch.INativeFastSwitch/default  u:object_r:mtk_hal_jxnosfastswitch_service:s0

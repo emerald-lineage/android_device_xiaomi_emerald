@@ -74,3 +74,8 @@ vendor.debug.configurestreams.start.its  u:object_r:vendor_mtk_camera_prop:s0
 # «выше/ниже» в файле. vendor.panel.color (18 символов) длиннее vendor.panel. (13),
 # поэтому сохраняет vendor_panel_color_prop независимо от порядка строк.
 vendor.panel.                  u:object_r:vendor_panel_info_prop:s0
+
+# B65: свойства MTK thermal/boostfwk (сток 305 vendor_property_contexts:1386, :591).
+# Наиболее длинный префикс побеждает, vendor.sys.thermal.data.path выше сохраняет vendor_thermal_prop.
+vendor.sys.thermal.                    u:object_r:vendor_thermal_prop:s0
+vendor.boostfwk.rescue.checkpoint      u:object_r:vendor_mtk_boostfwk_prop:s0

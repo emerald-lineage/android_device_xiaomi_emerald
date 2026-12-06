@@ -16,3 +16,8 @@ allow mtk_hal_jxnosfastswitch self:netlink_route_socket { read write create geta
 allow mtk_hal_jxnosfastswitch sysfs_net:dir r_dir_perms;
 allow mtk_hal_jxnosfastswitch sysfs_net:file r_file_perms;
 allow mtk_hal_jxnosfastswitch proc_net:file r_file_perms;
+
+# B65: AIDL-сервис fastswitch (сток 305 vendor_service_contexts:14); без метки HAL
+# регистрировался как default_android_service (AVC 2×add).
+type mtk_hal_jxnosfastswitch_service, protected_service, hal_service_type, service_manager_type;
+add_service(mtk_hal_jxnosfastswitch, mtk_hal_jxnosfastswitch_service)
