@@ -1,0 +1,56 @@
+# B64 — первый пакет правил под Enforcing (AVC-снимок после загрузки B61, 06.12 18:16:
+# 272 отказа, из них 161 в системных/вендорских доменах, 110 уникальных шаблонов).
+# Принцип: только узкие правила на существующие у нас метки, каждое — по строке стока 305
+# (dump/vendor/etc/selinux/vendor_sepolicy.cil) либо по настоящей потребности, видимой в AVC.
+# Ничего не переразмечается: правки меток (property/file/service contexts) — отдельный пакет B65.
+
+# --- mi_thermald читает brightness_clone термо-яркости (21 AVC: search/read/open/getattr).
+# Каталог disp-DSI-* размечен vendor_displayfeature_sysfs (genfs_contexts); в стоке те же узлы —
+# vendor_sysfs_displayfeature, и отдельного правила нет, потому что сток размечает узел display_brightness.
+allow mi_thermald vendor_displayfeature_sysfs:dir r_dir_perms;
+allow mi_thermald vendor_displayfeature_sysfs:file r_file_perms;
+
+# --- mtk_hal_pq читает disp-параметры (4 AVC; сток: read getattr open на vendor_sysfs_displayfeature).
+allow mtk_hal_pq vendor_displayfeature_sysfs:dir { read open search };
+allow mtk_hal_pq vendor_displayfeature_sysfs:file { read getattr open };
+
+# --- mtk_hal_power (9 AVC):
+#   /dev/dri/card0 — 3 AVC open/read write/ioctl; сток: ioctl read write getattr lock append open watch
+allow mtk_hal_power dri_device:chr_file rw_file_perms;
+#   /sys/.../gpu — 1 AVC search; сток: gpu_device dir search
+allow mtk_hal_power gpu_device:dir search;
+#   /data/vendor/thermal/config — 3 AVC search/read/watch; тип thermal_core_data_file уже есть
+allow mtk_hal_power thermal_core_data_file:dir r_dir_perms;
+
+# --- hal_sensors_default (4 AVC): palm_sensor/touch_dev — каталог touch_dev размечен
+# sysfs_touch_hostprocess (genfs_contexts); в стоке у домена есть правила на sysfs_tp_virtual_prox
+# (file read write open) — тот же узел, у нас одна общая метка.
+allow hal_sensors_default sysfs_touch_hostprocess:dir r_dir_perms;
+allow hal_sensors_default sysfs_touch_hostprocess:file { read write open };
+# датчики находят audio HAL (1 AVC find; в стоке find у hal_audio_service есть только у bluetooth,
+# здесь — реальная потребность, видимая в AVC). binder call уже даётся в avc_fixes.te:20.
+allow hal_sensors_default hal_audio_service:service_manager find;
+
+# --- hal_fingerprint_default (2 AVC): resolution_factor в touch_dev (сток: file read open)
+allow hal_fingerprint_default sysfs_touch_hostprocess:file { read open };
+
+# --- hal_audio_default (2 AVC): /dev/hf_manager (сток: правила на hf_manager_device у mnld/audio)
+allow hal_audio_default hf_manager_device:chr_file rw_file_perms;
+
+# --- nfc (2 AVC): поиск в /data/vendor/nfc (метка nfc_data_vendor_file уже наша)
+allow nfc nfc_data_vendor_file:dir search;
+
+# --- hal_misys_vendor_default (3 AVC): ChargerLogger открывает каталог
+# /data/vendor/bsplog/charge/charge_logger. У этого пути метки нет (остаётся vendor_data_file,
+# см. hal_misys_vendor.te:84-85), а чтение каталога сток не покрывает — только file rw/create и
+# dir write/add_name. Отсюда узкое чтение каталога vendor_data_file.
+allow hal_misys_vendor_default vendor_data_file:dir r_dir_perms;
+
+# --- eara_io (13 AVC): UFS auto_hibern8. Сток размечает только block-устройства ufshci
+# (vendor_sepolicy.cil:402-405), но правило eara_io на sysfs_devices_block у него есть (cil:7234);
+# наш genfs_contexts кладёт auto_hibern8 в эту же метку.
+allow eara_io sysfs_devices_block:dir r_dir_perms;
+allow eara_io sysfs_devices_block:file rw_file_perms;
+
+# --- hal_graphics_composer_default (1 AVC find; сток: ровно это правило)
+allow hal_graphics_composer_default vendor_hal_citsensorservice_xiaomi_service:service_manager find;

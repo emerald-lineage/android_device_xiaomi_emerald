@@ -63,3 +63,12 @@ genfscon sysfs /module/perf_helper/mimd/mimdtrigger                             
 genfscon proc /tp_lockdown_info      u:object_r:proc_tp_lockdown:s0
 genfscon proc /mimdlog               u:object_r:vendor_proc_mimdlog:s0
 genfscon proc /global_reclaim        u:object_r:vendor_proc_global_reclaim:s0
+
+# --- B64 (подготовка Enforcing; AVC-снимок после загрузки B61 06.12 18:16)
+# system_suspend читает name у wakeup-узлов; каталоги были без метки (sysfs), метка стока —
+# sysfs_wakeup (у платформенного домена уже есть r_dir_file(system_suspend, sysfs_wakeup)).
+genfscon sysfs /devices/platform/soc/11015000.i2c/i2c-3/3-0028/wakeup              u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-0055/power_supply/bms/wakeup20 u:object_r:sysfs_wakeup:s0
+# eara_io опрашивает UFS auto_hibern8; сток размечает только block-устройства ufshci, но правило
+# домена на sysfs_devices_block у него есть (cil:7234) — кладём узел в ту же метку.
+genfscon sysfs /devices/platform/soc/11270000.ufshci/auto_hibern8                  u:object_r:sysfs_devices_block:s0
