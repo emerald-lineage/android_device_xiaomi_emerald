@@ -12,7 +12,16 @@ type hal_misys_vendor_default_exec, exec_type, file_type, vendor_file_type;
 type hal_misys_vendor_service, service_manager_type;
 # IMiSysCore отдаёт другой бинарник (bin/hw/vendor.xiaomi.hardware.misys.core.service, домена
 # hal_misyscore_default у нас пока нет — B21); тип нужен, чтобы строка service_contexts была валидной.
-type hal_misyscore_service, service_manager_type;
+#
+# B52: hal_service_type обязателен, а не «на всякий случай». После B49 в hal_misyscore.te
+# появился hal_attribute_service(hal_misyscore, hal_misyscore_service), а он генерирует
+# neverallow «find на этот сервис — только client/server/atrace/shell/system_app/traceur_app».
+# dumpstate имеет find на { service_manager_type -hal_service_type -… } (dumpstate.te:476-486),
+# и без hal_service_type наш сервис попадал в это множество → проверка neverallow в
+# precompiled_sepolicy падала. В AOSP и в MTK все HAL-сервисы объявлены с hal_service_type
+# (system/sepolicy/public/service.te, device/mediatek/sepolicy_vndr/base/vendor/service.te);
+# protected_service возвращает стоковую метку 305 (наши apps её находить не должны).
+type hal_misyscore_service, protected_service, hal_service_type, service_manager_type;
 
 init_daemon_domain(hal_misys_vendor_default)
 hal_server_domain(hal_misys_vendor_default, hal_misys_vendor)
