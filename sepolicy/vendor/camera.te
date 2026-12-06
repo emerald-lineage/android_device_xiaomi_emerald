@@ -1,0 +1,20 @@
+# B47 P0: камера — калибровка и рабочие данные.
+#
+# 1. Калибровка. /mnt/vendor/persist/camera/rear_dc_cal_wu.bin и соседние .bin
+#    размечены persist_data_file (наши vendor_file_contexts:968 и стока 305: то же
+#    правило; на телефоне метка подтверждена). В стоке 305 у mtk_hal_camera есть три
+#    правила на persist_data_file (vendor_sepolicy.cil стока: 10573-10575). У нас их нет:
+#    B46, 10 AVC search/getattr/read/open на /mnt/vendor/persist/camera/rear_dc_cal_wu.bin.
+#    Права совпадают со стоком: r_dir_perms для каталога, r_file_perms для файла и ссылки.
+allow mtk_hal_camera persist_data_file:dir r_dir_perms;
+allow mtk_hal_camera persist_data_file:file r_file_perms;
+allow mtk_hal_camera persist_data_file:lnk_file r_file_perms;
+
+# 2. Рабочие данные. /data/vendor/camera (OIS/dcal/model/dof_mecp) не размечен:
+#    файлы получают родительский vendor_data_file (B46: 9 AVC write/create/add_name/
+#    setattr в camerahalserver). Сток 305: /data/vendor/camera(/.*)? ->
+#    camera_vendor_data_file (vendor_file_contexts:1017) и allow mtk_hal_camera
+#    dir/file на полный набор (vendor_sepolicy.cil:10571-10572).
+#    Тип camera_vendor_data_file объявлен в file.te, метка — в file_contexts.
+allow mtk_hal_camera camera_vendor_data_file:dir create_dir_perms;
+allow mtk_hal_camera camera_vendor_data_file:file create_file_perms;

@@ -7,3 +7,10 @@ attribute vendor_hal_citsensorservice_xiaomi_server;
 attribute hal_misys_vendor;
 attribute hal_misys_vendor_client;
 attribute hal_misys_vendor_server;
+
+# B47 P0: MiSysCore (сток 305 vendor_sepolicy.cil:1795-1800 — те же три атрибута).
+# hal_misyscore_default входит в hal_misyscore и hal_misyscore_server через
+# hal_server_domain; hal_misys_vendor_default — в hal_misyscore_client через hal_client_domain.
+attribute hal_misyscore;
+attribute hal_misyscore_client;
+attribute hal_misyscore_server;

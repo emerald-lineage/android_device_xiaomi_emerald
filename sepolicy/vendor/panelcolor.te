@@ -1,0 +1,22 @@
+# B47 P0: panelcolor — стоковый домен panelcolor_bin.
+#
+# Факт (B46): /vendor/bin/panelcolor_bin стартует из panelcolor.rc на boot и
+# исполняется в домене init (AVC: init -> vendor_file:file execute/execute_no_trans,
+# init -> same_process_hal_file:file execute для libcutils/libc++). В стоке 305 бинарник
+# имеет exec-метку panelcolor_bin_exec (vendor_file_contexts:109) и домен panelcolor_bin.
+#
+# Что делает бинарник (strings по стоковому /vendor/bin/panelcolor_bin):
+#   * пишет vendor.panel.color (тип vendor_panel_color_prop уже размечен в property_contexts);
+#   * читает /proc/tp_lockdown_info (у нас genfscon -> proc_tp_lockdown).
+type panelcolor_bin, domain;
+type panelcolor_bin_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(panelcolor_bin)
+
+# vendor.panel.color: set + get + property-сокет (сток 305: 11893-11894).
+# vendor_panel_color_prop объявлен в property.te (vendor_public_prop).
+set_prop(panelcolor_bin, vendor_panel_color_prop)
+
+# /proc/tp_lockdown_info у нас размечен точным типом (genfs_contexts, B31), поэтому
+# вместо широкого стокового allow panelcolor_bin proc:file даём правило на proc_tp_lockdown.
+allow panelcolor_bin proc_tp_lockdown:file r_file_perms;

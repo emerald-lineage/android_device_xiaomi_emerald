@@ -20,3 +20,39 @@ vendor.panel.color                u:object_r:vendor_panel_color_prop:s0
 # Разрешения set_prop уже есть в properties.te; меняется только метка.
 persist.vendor.sys.attestation.status  u:object_r:vendor_payment_security_prop:s0
 odm.security.rootpub.load              u:object_r:vendor_payment_security_prop:s0
+
+# --- B47 P0. Платежи/провижининг: недостающие строки стока 305 (vendor_property_contexts
+# 1419-1448). Все они уже покрыты правилами set_prop/get_prop в properties.te для
+# hal_mtdservice_default / hal_mfidoca_default / hal_mlipay_default / hal_mrm_default.
+# Сейчас на телефоне persist.vendor.sys.provision.status и odm.security.rotatekey.load
+# имеют метку vendor_default_prop (getprop -Z, B47); под Enforcing set будет отклонён.
+persist.vendor.sys.pay.widevine                 u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.soter                    u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.provision.status             u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.ese_attestation.status       u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.id.status                    u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.rkp.status                   u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.applet_configuration.status  u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.keymint_configuration.status u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.fido                     u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.fido2                    u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.fido2pass                u:object_r:vendor_payment_security_prop:s0
+persist.vendor.sys.pay.ifaa                     u:object_r:vendor_payment_security_prop:s0
+odm.security.rootpub.trigger                    u:object_r:vendor_payment_security_prop:s0
+odm.security.rotatekey.trigger                  u:object_r:vendor_payment_security_prop:s0
+odm.security.rotatekey.load                     u:object_r:vendor_payment_security_prop:s0
+
+# --- B47 P0. Свойства камеры (сток 305 vendor_property_contexts:694,695,938,939).
+# Префиксы важны: "persist.vendor.camera" (без точки) покрывает persist.vendor.camera3.*
+# (vendor build.prop -> vendor_init), а "persist.vendor.camera." (с точкой) —
+# persist.vendor.camera.main/mi.* (их выставляет сам camerahalserver).
+# Правила: set/get mtk_hal_camera -> vendor_mtk_camera_prop уже есть в политике MTK;
+# для vendor_mtkcam_prop правила добавлены в properties.te.
+vendor.camera.sensor.          u:object_r:vendor_mtk_camera_prop:s0
+persist.vendor.camera          u:object_r:vendor_mtk_camera_prop:s0
+vendor.camera.                 u:object_r:vendor_mtkcam_prop:s0
+persist.vendor.camera.         u:object_r:vendor_mtkcam_prop:s0
+
+# --- B47 P0. Панель/тач (сток 305 vendor_property_contexts:1069).
+# Более специфичная строка vendor.panel.color выше сохраняет vendor_panel_color_prop.
+vendor.panel.                  u:object_r:vendor_panel_info_prop:s0

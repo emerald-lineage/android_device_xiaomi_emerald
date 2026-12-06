@@ -31,3 +31,7 @@ type proc_tp_lockdown, fs_type, proc_type;
 type vendor_proc_mimdlog, fs_type, proc_type;
 type vendor_proc_global_reclaim, fs_type, proc_type;
 type sysfs_mimdtrigger, fs_type, sysfs_type;
+
+# B47 P0: рабочие данные HAL камеры (/data/vendor/camera: OIS/dcal/model/dof_mecp).
+# Сток 305 объявляет тот же тип и размечает каталог им (vendor_file_contexts:1017).
+type camera_vendor_data_file, file_type, data_file_type;

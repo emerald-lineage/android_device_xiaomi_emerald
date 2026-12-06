@@ -136,9 +136,22 @@
 # Скрипт — данные, его читает sh в домене vendor_touch_init_shell (vendored путь /odm)
 /(odm|vendor/odm)/etc/init\.panel_info\.sh           u:object_r:vendor_touch_init_shell_exec:s0
 
+# --- B47 P0: два vendor-бинарника, которые под Enforcing исполнялись бы из init
+# без exec-типа и домена (B46: init -> vendor_file:file execute/execute_no_trans).
+# Метки — сток 305 vendor_file_contexts:310 (misys.core) и :109 (panelcolor_bin);
+# домены — hal_misyscore.te и panelcolor.te.
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.misys\.core-service   u:object_r:hal_misyscore_default_exec:s0
+/(vendor|system/vendor)/bin/panelcolor_bin                                     u:object_r:panelcolor_bin_exec:s0
+
 # --- B31: узлы, которые сейчас получают родовой device/block_device
 /dev/elliptic0                u:object_r:sensors_device:s0
 
 # --- B31: файлы данных точечно, вместо широкого vendor_data_file
 /data/vendor/charge_logger(/.*)?    u:object_r:charge_log_file:s0
 /data/vendor/mqsas_common(/.*)?     u:object_r:mqsas_common_file:s0
+
+# --- B47 P0: рабочие данные камеры (сток 305 vendor_file_contexts:1017).
+# Каталог создаёт stock init.project.rc (mkdir /data/vendor/camera), содержимое —
+# camerahalserver. Метку ставит init: restorecon --recursive --skip-ce /data в post-fs-data
+# (init.rc:1089), а для первой загрузки — rootdir/etc/init/emerald_tuning.rc.
+/data/vendor/camera(/.*)?           u:object_r:camera_vendor_data_file:s0

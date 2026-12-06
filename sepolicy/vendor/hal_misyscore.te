@@ -1,0 +1,48 @@
+# B47 P0: MiSysCore — стоковый домен hal_misyscore_default.
+#
+# Факт (B46): /vendor/bin/hw/vendor.xiaomi.hardware.misys.core-service исполняется
+# в домене init (AVC: init -> vendor_file:file execute/execute_no_trans, init ->
+# servicemanager:binder call/transfer, init -> hal_misyscore_service add,
+# hal_misys_vendor_default -> init:binder call). Правильный путь — не allow init:binder
+# (это никогда не соберётся: neverallow * init:binder), а отдельный домен, как в стоке 305.
+#
+# Сервис объявлен в vendor.xiaomi.hardware.misys.core-service.rc как disabled/oneshot
+# (запускается по запросу через AIDL), поэтому домен должен давать только запуск,
+# регистрацию и Binder-связь с клиентом hal_misys_vendor_default.
+type hal_misyscore_default, domain;
+type hal_misyscore_default_exec, exec_type, file_type, vendor_file_type;
+
+# exec-переход init -> hal_misyscore_default по метке из file_contexts
+# (сток 305: 16276-16278, exec-метка — vendor_file_contexts:310).
+init_daemon_domain(hal_misyscore_default)
+
+# hal_misyscore_server / hal_misyscore (сток 305: 1795-1798).
+hal_server_domain(hal_misyscore_default, hal_misyscore)
+
+# Регистрация IMiSysCore/default: add/find для сервера, find для клиентов
+# (сток 305: 16269-16270). Строка service_contexts
+# vendor.xiaomi.hardware.misys.core.IMiSysCore/default уже есть в service_contexts.
+hal_attribute_service(hal_misyscore, hal_misyscore_service)
+
+# Binder к servicemanager: call/transfer (сток 305: 16266-16268).
+binder_use(hal_misyscore_default)
+
+# Клиент — hypsys_vendor (hal_misys_vendor_default); он же ищет сервис
+# (B46: hal_misys_vendor_default -> hal_misyscore_service find).
+hal_client_domain(hal_misys_vendor_default, hal_misyscore)
+
+# Binder-связь клиент <-> сервер (сток 305: 16260-16265). Нужны оба направления:
+# IMiSysCore вызывает callbacks в клиентском процессе.
+allow hal_misyscore_default hal_misys_vendor_default:binder { call transfer };
+allow hal_misys_vendor_default hal_misyscore_default:binder { call transfer };
+allow hal_misyscore_default hal_misys_vendor_default:fd use;
+allow hal_misys_vendor_default hal_misyscore_default:fd use;
+
+# Диагностика MiSysCore. Из стоковых 14 правил домена (vendor_sepolicy.cil: 1-я часть)
+# переносим только те, чьи типы есть в нашей политике: aee_exp_vendor_file и
+# expdb_block_device. Остальные цели стока (blackbox/minidump/rescue/ramdump/
+# super_block_device, minidump_data_file) у нас не объявлены — это отдельная работа,
+# в P0 не входит; их отсутствие даст AVC только при вызове dump-функций.
+allow hal_misyscore_default aee_exp_vendor_file:dir r_dir_perms;
+allow hal_misyscore_default aee_exp_vendor_file:file r_file_perms;
+allow hal_misyscore_default expdb_block_device:blk_file r_file_perms;

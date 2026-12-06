@@ -14,3 +14,14 @@ on boot
     # post-fs-data), as the emulator does for its lz4 zram (device/generic/goldfish
     # init.ranchu.rc): no read-ahead of pages that may not be needed, each an lz4 decompression.
     write /proc/sys/vm/page-cluster 0
+
+# B47 P0: /data/vendor/camera (OIS/dcal/model). Каталог создаёт стоковый
+# vendor/etc/init/hw/init.project.rc в post-fs-data, а init.rc делает
+# restorecon --recursive --skip-ce /data раньше vendor-rc (порядок rc-файлов не
+# гарантирован). Без явного restorecon каталог на первой загрузке после смены политики
+# получил бы родительскую метку vendor_data_file вместо camera_vendor_data_file
+# (file_contexts), и camerahalserver словил бы AVC на создание файлов.
+# mkdir идемпотентен: если каталог уже создан стоковым rc, права не меняются.
+on post-fs-data
+    mkdir /data/vendor/camera 0777 system camera
+    restorecon_recursive /data/vendor/camera

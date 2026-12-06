@@ -23,3 +23,23 @@ get_prop(shell, vendor_touchfeature_prop)
 
 # --- vendor_panel_color_prop: vendor.panel.color=black (подтверждено getprop)
 get_prop(shell, vendor_panel_color_prop)
+
+# --- B47 P0: vendor_mtkcam_prop (persist.vendor.camera.*, vendor.camera.mdp.*).
+# Сток 305: единственный писатель/читатель — camerahalserver (vendor_sepolicy.cil:10576-10578).
+# Свойства persist.vendor.camera.main/front/... HAL выставляет сам при определении модулей.
+allow mtk_hal_camera vendor_mtkcam_prop:property_service set;
+get_prop(mtk_hal_camera, vendor_mtkcam_prop)
+
+# --- B47 P0: vendor_panel_info_prop (vendor.panel.vendor=23).
+# Сток 305: пишет vendor_touch_init_shell (15790), читают system_server (15822),
+# system_app (15810), fingerprint (17156). set_prop включает get_prop и сокет property.
+set_prop(vendor_touch_init_shell, vendor_panel_info_prop)
+get_prop(system_server, vendor_panel_info_prop)
+get_prop(system_app, vendor_panel_info_prop)
+get_prop(hal_fingerprint_default, vendor_panel_info_prop)
+
+# --- B47 P0: ro.vendor.touchfeature.type выставляет vendor_init при загрузке
+# vendor build.prop (сток 305: vendor_init -> vendor_touchfeature_prop set, 15866).
+# B46: AVC vendor_init -> vendor_touchfeature_prop set 1×. Правило только на set,
+# читатели уже перечислены выше.
+set_prop(vendor_init, vendor_touchfeature_prop)

@@ -14,3 +14,13 @@ vendor_public_prop(vendor_payment_security_prop)
 vendor_public_prop(vendor_touchfeature_prop)
 # vendor.panel.color=black; выставляет panel-info-sh (vendor_touch_init_shell).
 vendor_public_prop(vendor_panel_color_prop)
+
+# --- B47 P0: свойства камеры (сток 305 vendor_property_contexts:935,938,939).
+# В стоке тип входит в vendor_restricted_property_type + mtk_core_property_type.
+# mtk_core_property_type (у нас он даёт get_prop всем доменам) сознательно НЕ добавляем:
+# по B46 эти свойства нужны только camerahalserver, широкое чтение не подтверждено.
+vendor_restricted_prop(vendor_mtkcam_prop)
+
+# --- B47 P0: панель (сток 305 vendor_property_contexts:1069, vendor_public_prop).
+# vendor.panel.vendor=23, vendor.panel.display=12, vendor.panel.touch_vendor=3.
+vendor_public_prop(vendor_panel_info_prop)
