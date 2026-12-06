@@ -35,3 +35,31 @@ genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-006d/power_supply/sc-c
 genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-006d/power_supply/sc-cp-master u:object_r:sysfs_power_supply:s0
 genfscon sysfs /devices/platform/rt-pd-manager/typec/port0                          u:object_r:sysfs_usb_nonplat:s0
 genfscon sysfs /devices/platform/rt-pd-manager/typec/port1                          u:object_r:sysfs_usb_nonplat:s0
+
+# --- B31: дефекты разметки, подтверждённые AVC (B31-A §4.2, §4.3, §4.5)
+# health HAL опрашивает 7-006a/sc-cp-slave (у нас был размечен только 7-006d) — 185 AVC.
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-006a/power_supply/sc-cp-slave u:object_r:sysfs_power_supply:s0
+# wakeup-каталоги, чтение system_suspend (сток genfscon 305)
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-006a/power_supply/sc-cp-slave/wakeup18 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/power_supply/usb/wakeup22                  u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/power_supply/battery/wakeup23              u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0061/wakeup                              u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-006a/power_supply/sc-cp-master/wakeup17   u:object_r:sysfs_wakeup:s0
+
+# mi_display/disp_feature: disp_count, brightness_clone, panel_info и др. были sysfs
+# (AVC init 5×open/write, mtk_hal_light 33×open, citsensor 2×open/read).
+# disp_param остаётся с более точной существующей меткой.
+genfscon sysfs /devices/virtual/mi_display/disp_feature/disp-DSI-0                   u:object_r:vendor_displayfeature_sysfs:s0
+genfscon sysfs /devices/virtual/mi_display/disp_feature/disp-DSI-1                   u:object_r:vendor_displayfeature_sysfs:s0
+
+# touchfeature/tpevent/panel-info-sh: системные узлы тача (сток размечает их
+# sysfs_touch_hostprocess; fod_press_status выше сохраняет vendor_fingerprint_sysfs).
+genfscon sysfs /devices/virtual/touch/touch_dev                                      u:object_r:sysfs_touch_hostprocess:s0
+
+# mimd2: /sys/module/perf_helper/mimd/mimdtrigger (сток: vendor_file_contexts:1536)
+genfscon sysfs /module/perf_helper/mimd/mimdtrigger                                  u:object_r:sysfs_mimdtrigger:s0
+
+# B31: proc-узлы (сток genfscon): tpevent читает tp_lockdown_info, mimd2 пишет mimdlog/global_reclaim
+genfscon proc /tp_lockdown_info      u:object_r:proc_tp_lockdown:s0
+genfscon proc /mimdlog               u:object_r:vendor_proc_mimdlog:s0
+genfscon proc /global_reclaim        u:object_r:vendor_proc_global_reclaim:s0

@@ -1,0 +1,58 @@
+# vendor.xiaomi.hardware.displayfeature_aidl-service (pid 1191) и legacy /vendor/bin/displayfeature
+# (pid 1761). Сток 305: vendor_hal_displayfeature_xiaomi_default (vendor_file_contexts:426,
+# vendor_service_contexts:160) и vendor_displayfeature (vendor_file_contexts:119,
+# vndservice_contexts:42). AIDL-HAL перезапускает legacy (`onrestart restart displayfeature`),
+# оба живут; при Enforcing без доменов не стартуют.
+
+# --- AIDL HAL
+type vendor_hal_displayfeature_xiaomi_default, domain;
+type vendor_hal_displayfeature_xiaomi_default_exec, exec_type, file_type, vendor_file_type;
+type vendor_hal_displayfeature_xiaomi_service, service_manager_type;
+
+init_daemon_domain(vendor_hal_displayfeature_xiaomi_default)
+binder_use(vendor_hal_displayfeature_xiaomi_default)
+add_service(vendor_hal_displayfeature_xiaomi_default, vendor_hal_displayfeature_xiaomi_service)
+
+# disp_count/brightness_clone/panel_info: вся директория disp-DSI-* размечена
+# vendor_displayfeature_sysfs (genfs_contexts), disp_param сохраняет более точную метку.
+allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_sysfs:dir r_dir_perms;
+allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_sysfs:file rw_file_perms;
+allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_device:chr_file rw_file_perms;
+
+allow vendor_hal_displayfeature_xiaomi_default sysfs_leds:dir r_dir_perms;
+allow vendor_hal_displayfeature_xiaomi_default sysfs_leds:file rw_file_perms;
+allow vendor_hal_displayfeature_xiaomi_default persist_data_file:dir rw_dir_perms;
+allow vendor_hal_displayfeature_xiaomi_default persist_data_file:file create_file_perms;
+allow vendor_hal_displayfeature_xiaomi_default mnt_vendor_file:dir r_dir_perms;
+allow vendor_hal_displayfeature_xiaomi_default sensors_device:chr_file rw_file_perms;
+
+# ro.vendor.displayfeature.*/ro.vendor.df.*/ro.vendor.display.* сейчас vendor_default_prop.
+# Сток размечает их vendor_displayfeature_prop (~120 имён); переразметка затронула бы
+# system_server/surfaceflinger/system_app/hal_light/mtk_hal_pq — оставлено на отдельный пакет.
+get_prop(vendor_hal_displayfeature_xiaomi_default, vendor_default_prop)
+
+allow vendor_hal_displayfeature_xiaomi_default fwk_sensor_service:service_manager find;
+hal_client_domain(vendor_hal_displayfeature_xiaomi_default, hal_graphics_allocator)
+
+# Клиенты по стоку: system_server и system_app; HAL сам вызывает system_server.
+allow system_server vendor_hal_displayfeature_xiaomi_service:service_manager find;
+binder_call(system_server, vendor_hal_displayfeature_xiaomi_default)
+allow system_app vendor_hal_displayfeature_xiaomi_service:service_manager find;
+binder_call(system_app, vendor_hal_displayfeature_xiaomi_default)
+binder_call(vendor_hal_displayfeature_xiaomi_default, system_server)
+
+# --- legacy displayfeature (vndbinder, сервис DisplayFeatureControl)
+type vendor_displayfeature, domain;
+type vendor_displayfeature_exec, exec_type, file_type, vendor_file_type;
+type vendor_DisplayFeatureControl_service, vndservice_manager_type;
+
+init_daemon_domain(vendor_displayfeature)
+allow vendor_displayfeature vndbinder_device:chr_file rw_file_perms;
+allow vendor_displayfeature vndservicemanager:binder { call transfer };
+add_service(vendor_displayfeature, vendor_DisplayFeatureControl_service)
+
+allow vendor_displayfeature graphics_device:dir r_dir_perms;
+allow vendor_displayfeature graphics_device:chr_file rw_file_perms;
+get_prop(vendor_displayfeature, vendor_default_prop)
+
+binder_call(vendor_displayfeature, system_server)

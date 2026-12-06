@@ -1,0 +1,18 @@
+# toucheventcheck (/odm/bin/toucheventcheck, pid 1681, oneshot но живёт) — сток 305: tpevent,
+# vendor_file_contexts:189. Слушает тач-события и пишет диагностику в /data/vendor/mqsas_common.
+# При Enforcing без домена init не запустит бинарь.
+type tpevent, domain;
+type tpevent_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(tpevent)
+
+allow tpevent mqsas_common_file:dir rw_dir_perms;
+allow tpevent mqsas_common_file:file create_file_perms;
+allow tpevent input_device:dir r_dir_perms;
+allow tpevent input_device:chr_file rw_file_perms;
+allow tpevent sysfs_touch_hostprocess:dir r_dir_perms;
+allow tpevent sysfs_touch_hostprocess:file rw_file_perms;
+allow tpevent proc_interrupts:file r_file_perms;
+allow tpevent proc_tp_lockdown:file r_file_perms;
+allow tpevent touchfeature_device:chr_file rw_file_perms;
+allow tpevent touchfeature_device:file { read getattr map };

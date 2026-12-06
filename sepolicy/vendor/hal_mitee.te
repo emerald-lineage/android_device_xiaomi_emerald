@@ -1,0 +1,147 @@
+# MiTEE: домены стоковых сервисов 305 (fidoca_mitee, mrmd_mitee, mtd_mitee, tidad_mitee,
+# mlipayd_mitee, soterd, vsimd_mitee). На этой сборке все семь запущены и живут в u:r:init:s0:
+# у них нет своего *_exec-типа, а init не имеет права execute_no_trans на vendor_file
+# (system/sepolicy/private/init.te: никогда). Сток 305 решает это тем же способом:
+# _exec-метка + typetransition init. Имена доменов/сервисов взяты из стока дословно.
+#
+# Правила — только те, чьи цели есть в нашей политике и подтверждены стоковым CIL 305.
+# Отброшены цели, которых у нас нет: ta_data_file, vendor_persist_drm_file (DRM-каталоги
+# не найдены), vendor_cpuid/chipid/deviceid/initprop_bin_prop (свойства сейчас
+# vendor_default_prop/bootloader_prop — читаем их через get_prop, не переразмечая).
+# vendor.payment_security_prop/set ниже — по подтверждённому свойству vendor.sys.rpmb_state.
+
+type hal_mtdservice_default, domain;
+type hal_mtdservice_default_exec, exec_type, file_type, vendor_file_type;
+type hal_mtdservice_service, service_manager_type;
+
+type hal_tidaservice_default, domain;
+type hal_tidaservice_default_exec, exec_type, file_type, vendor_file_type;
+type hal_tidaservice_service, service_manager_type;
+
+type hal_mfidoca_default, domain;
+type hal_mfidoca_default_exec, exec_type, file_type, vendor_file_type;
+type hal_mfidoca_service, service_manager_type;
+
+type hal_mlipay_default, domain;
+type hal_mlipay_default_exec, exec_type, file_type, vendor_file_type;
+type hal_mlipay_service, service_manager_type;
+
+type hal_soterservice_default, domain;
+type hal_soterservice_default_exec, exec_type, file_type, vendor_file_type;
+type hal_soterservice_service, service_manager_type;
+
+type hal_vsimapp_default, domain;
+type hal_vsimapp_default_exec, exec_type, file_type, vendor_file_type;
+type hal_vsimapp_service, service_manager_type;
+
+type hal_mrm_default, domain;
+type hal_mrm_default_exec, exec_type, file_type, vendor_file_type;
+type hal_mrm_service, service_manager_type;
+
+# --- mtd (ядро цепочки MiTEE; вызывает fidoca/mlipay, отвечает tida)
+init_daemon_domain(hal_mtdservice_default)
+binder_use(hal_mtdservice_default)
+add_service(hal_mtdservice_default, hal_mtdservice_service)
+
+allow hal_mtdservice_default mitee_client_device:chr_file rw_file_perms;
+allow hal_mtdservice_default tee_device:chr_file rw_file_perms;
+allow hal_mtdservice_default ion_device:chr_file rw_file_perms;
+allow hal_mtdservice_default widevine_drv_device:chr_file rw_file_perms;
+allow hal_mtdservice_default mediadrm_vendor_data_file:dir rw_dir_perms;
+allow hal_mtdservice_default mediadrm_vendor_data_file:file create_file_perms;
+allow hal_mtdservice_default mitee_sfs_file:dir rw_dir_perms;
+allow hal_mtdservice_default mitee_sfs_file:file create_file_perms;
+allow hal_mtdservice_default persist_data_file:dir rw_dir_perms;
+allow hal_mtdservice_default persist_data_file:file create_file_perms;
+allow hal_mtdservice_default mnt_vendor_file:dir create_dir_perms;
+allow hal_mtdservice_default mnt_vendor_file:file create_file_perms;
+get_prop(hal_mtdservice_default, vendor_mtk_mitee_prop)
+get_prop(hal_mtdservice_default, vendor_fp_prop)
+get_prop(hal_mtdservice_default, vendor_default_prop)
+get_prop(hal_mtdservice_default, bootloader_prop)
+
+# --- tida (client mtd; сам вызывает mtd)
+init_daemon_domain(hal_tidaservice_default)
+binder_use(hal_tidaservice_default)
+add_service(hal_tidaservice_default, hal_tidaservice_service)
+
+allow hal_tidaservice_default mitee_client_device:chr_file rw_file_perms;
+allow hal_tidaservice_default tee_device:chr_file rw_file_perms;
+allow hal_tidaservice_default ion_device:chr_file rw_file_perms;
+allow hal_tidaservice_default rootfs:lnk_file r_file_perms;
+allow hal_tidaservice_default persist_data_file:dir rw_dir_perms;
+allow hal_tidaservice_default persist_data_file:file create_file_perms;
+allow hal_tidaservice_default mnt_vendor_file:dir create_dir_perms;
+allow hal_tidaservice_default mnt_vendor_file:file create_file_perms;
+get_prop(hal_tidaservice_default, vendor_fp_prop)
+
+# --- fidoca
+init_daemon_domain(hal_mfidoca_default)
+binder_use(hal_mfidoca_default)
+add_service(hal_mfidoca_default, hal_mfidoca_service)
+
+allow hal_mfidoca_default mitee_client_device:chr_file rw_file_perms;
+allow hal_mfidoca_default teei_client_device:chr_file rw_file_perms;
+allow hal_mfidoca_default tee_device:chr_file rw_file_perms;
+allow hal_mfidoca_default ion_device:chr_file rw_file_perms;
+allow hal_mfidoca_default rootfs:lnk_file r_file_perms;
+get_prop(hal_mfidoca_default, vendor_fp_prop)
+
+# --- mlipay
+init_daemon_domain(hal_mlipay_default)
+binder_use(hal_mlipay_default)
+add_service(hal_mlipay_default, hal_mlipay_service)
+
+allow hal_mlipay_default mitee_client_device:chr_file rw_file_perms;
+allow hal_mlipay_default tee_device:chr_file rw_file_perms;
+allow hal_mlipay_default ion_device:chr_file rw_file_perms;
+allow hal_mlipay_default rootfs:lnk_file r_file_perms;
+allow hal_mlipay_default persist_data_file:dir rw_dir_perms;
+allow hal_mlipay_default persist_data_file:file create_file_perms;
+allow hal_mlipay_default mitee_sfs_file:dir rw_dir_perms;
+allow hal_mlipay_default mitee_sfs_file:file create_file_perms;
+allow hal_mlipay_default mnt_vendor_file:dir create_dir_perms;
+allow hal_mlipay_default mnt_vendor_file:file create_file_perms;
+get_prop(hal_mlipay_default, vendor_fp_prop)
+
+# --- soter
+init_daemon_domain(hal_soterservice_default)
+binder_use(hal_soterservice_default)
+add_service(hal_soterservice_default, hal_soterservice_service)
+
+allow hal_soterservice_default mitee_client_device:chr_file rw_file_perms;
+allow hal_soterservice_default tee_device:chr_file rw_file_perms;
+allow hal_soterservice_default ion_device:chr_file rw_file_perms;
+allow hal_soterservice_default persist_data_file:dir rw_dir_perms;
+allow hal_soterservice_default persist_data_file:file create_file_perms;
+allow hal_soterservice_default mitee_sfs_file:dir rw_dir_perms;
+allow hal_soterservice_default mitee_sfs_file:file create_file_perms;
+allow hal_soterservice_default mnt_vendor_file:dir create_dir_perms;
+allow hal_soterservice_default mnt_vendor_file:file create_file_perms;
+get_prop(hal_soterservice_default, vendor_fp_prop)
+
+# --- vsim
+init_daemon_domain(hal_vsimapp_default)
+binder_use(hal_vsimapp_default)
+add_service(hal_vsimapp_default, hal_vsimapp_service)
+
+allow hal_vsimapp_default mitee_client_device:chr_file rw_file_perms;
+allow hal_vsimapp_default tee_device:chr_file rw_file_perms;
+allow hal_vsimapp_default ion_device:chr_file rw_file_perms;
+
+# --- mrm
+init_daemon_domain(hal_mrm_default)
+binder_use(hal_mrm_default)
+add_service(hal_mrm_default, hal_mrm_service)
+
+allow hal_mrm_default mitee_client_device:chr_file rw_file_perms;
+allow hal_mrm_default tee_device:chr_file rw_file_perms;
+allow hal_mrm_default ion_device:chr_file rw_file_perms;
+allow hal_mrm_default selinuxfs:file { read open };
+get_prop(hal_mrm_default, system_boot_reason_prop)
+get_prop(hal_mrm_default, vendor_default_prop)
+
+# --- cross-domain binder (сток 305: mtd — ядро, tida/fidoca/mlipay вызывают его)
+binder_call(hal_tidaservice_default, hal_mtdservice_default)
+binder_call(hal_mtdservice_default, hal_mfidoca_default)
+binder_call(hal_mtdservice_default, hal_mlipay_default)

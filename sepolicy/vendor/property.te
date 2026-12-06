@@ -4,3 +4,13 @@
 # vendor_thermal_prop уже объявлен в device/mediatek/sepolicy_vndr/base/vendor/property.te.
 vendor_restricted_prop(vendor_batterysecret_prop)
 vendor_restricted_prop(vendor_fp_prop)
+
+# B31: свойства стока 305, реально выставляемые на телефоне. Все три — vendor_public_prop
+# (в стоке входят в vendor_public_property_type); точные имена — property_contexts рядом.
+#
+# vendor.sys.rpmb_state=22 (getprop), vendor.sys.feature_state; пишут/читают MiTEE-сервисы.
+vendor_public_prop(vendor_payment_security_prop)
+# ro.vendor.touchfeature.type=2, persist.vendor.touchfeature.*; читает touchfeature HAL.
+vendor_public_prop(vendor_touchfeature_prop)
+# vendor.panel.color=black; выставляет panel-info-sh (vendor_touch_init_shell).
+vendor_public_prop(vendor_panel_color_prop)

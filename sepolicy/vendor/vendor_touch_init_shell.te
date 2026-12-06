@@ -1,0 +1,24 @@
+# vendor_touch_init_shell — домен для init-скриптов тача со `seclabel` в
+# vendor.xiaomi.hw.touchfeature-service.rc:
+#   panel-info-sh      /system/vendor/bin/sh /odm/etc/init.panel_info.sh
+#   touch-kmsg-init-sh /system/vendor/bin/sh /odm/etc/tp_kmsg_init.sh
+# При Enforcing без этого домена seclabel не срабатывает и сервисы не стартуют.
+# Сам скрипт — данные (читает sh), поэтому метка vendor_touch_init_shell_exec нужна для
+# чтения файла; исполняется vendor_shell_exec.
+type vendor_touch_init_shell, domain;
+type vendor_touch_init_shell_exec, exec_type, file_type, vendor_file_type;
+
+# init применяет seclabel: setexeccon + exec /system/vendor/bin/sh
+allow init vendor_touch_init_shell:process transition;
+allow init vendor_touch_init_shell:process { siginh rlimitinh };
+dontaudit init vendor_touch_init_shell:process noatsecure;
+allow vendor_touch_init_shell vendor_shell_exec:file { entrypoint rx_file_perms };
+allow vendor_touch_init_shell vendor_toolbox_exec:file { entrypoint rx_file_perms execute_no_trans };
+allow vendor_touch_init_shell vendor_touch_init_shell_exec:file r_file_perms;
+
+# panel-info-sh читает /sys/class/touch/touch_dev/panel_{color,vendor,display} и touch_vendor
+allow vendor_touch_init_shell sysfs_touch_hostprocess:dir r_dir_perms;
+allow vendor_touch_init_shell sysfs_touch_hostprocess:file r_file_perms;
+
+# и выставляет vendor.panel.color (точный тип вместо vendor_default_prop: set запрещён neverallow)
+set_prop(vendor_touch_init_shell, vendor_panel_color_prop)

@@ -113,3 +113,32 @@
 
 # --- hypsys_vendor (28.11, pstore первой загрузки: avc без метки); домен — hal_misys_vendor.te
 /(vendor|system/vendor)/bin/hypsys_vendor    u:object_r:hal_misys_vendor_default_exec:s0
+
+# --- B31: 16 работающих сервисов, которые при Enforcing не стартовали бы из init.
+# Метки путей — сток 305 vendor_file_contexts; домены — *.te рядом. Числа в комментариях —
+# строки стокового vendor_file_contexts.
+/(vendor|system/vendor)/bin/fidoca_mitee             u:object_r:hal_mfidoca_default_exec:s0
+/(vendor|system/vendor)/bin/mrmd_mitee               u:object_r:hal_mrm_default_exec:s0
+/(vendor|system/vendor)/bin/mtd_mitee                u:object_r:hal_mtdservice_default_exec:s0
+/(vendor|system/vendor)/bin/tidad_mitee              u:object_r:hal_tidaservice_default_exec:s0
+/(vendor|system/vendor)/bin/mlipayd_mitee            u:object_r:hal_mlipay_default_exec:s0
+/(vendor|system/vendor)/bin/soterd                   u:object_r:hal_soterservice_default_exec:s0
+/(vendor|system/vendor)/bin/vsimd_mitee              u:object_r:hal_vsimapp_default_exec:s0
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.micharge-service         u:object_r:hal_micharge_default_exec:s0
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.mimd2                    u:object_r:hal_mimd_default_exec:s0
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.cld_aidl-service         u:object_r:hal_cld_default_exec:s0
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hw\.touchfeature-service          u:object_r:hal_touchfeature_xiaomi_default_exec:s0
+/(vendor|system/vendor)/bin/hw/vendor\.xiaomi\.hardware\.displayfeature_aidl-service u:object_r:vendor_hal_displayfeature_xiaomi_default_exec:s0
+/(vendor|system/vendor)/bin/displayfeature           u:object_r:vendor_displayfeature_exec:s0
+/(vendor|system/vendor)/bin/jxnosfastswitch          u:object_r:mtk_hal_jxnosfastswitch_exec:s0
+/(vendor|system/vendor)/bin/charge_logger            u:object_r:charge_logger_exec:s0
+/(odm|vendor/odm)/bin/toucheventcheck                 u:object_r:tpevent_exec:s0
+# Скрипт — данные, его читает sh в домене vendor_touch_init_shell (vendored путь /odm)
+/(odm|vendor/odm)/etc/init\.panel_info\.sh           u:object_r:vendor_touch_init_shell_exec:s0
+
+# --- B31: узлы, которые сейчас получают родовой device/block_device
+/dev/elliptic0                u:object_r:sensors_device:s0
+
+# --- B31: файлы данных точечно, вместо широкого vendor_data_file
+/data/vendor/charge_logger(/.*)?    u:object_r:charge_log_file:s0
+/data/vendor/mqsas_common(/.*)?     u:object_r:mqsas_common_file:s0

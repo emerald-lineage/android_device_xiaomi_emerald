@@ -1,0 +1,25 @@
+# charge_logger (/vendor/bin/charge_logger, pid 3062, oneshot на sys.boot_completed) — сток 305:
+# charge_logger, файл vendor_file_contexts:99. Пишет /data/vendor/charge_logger/charge_logger_a.csv.
+# У hal_misys_vendor_default (hypsys) поток ChargerLogger пишет тот же файл — append добавлен
+# в hal_misys_vendor.te. При Enforcing без домена init не запустит бинарь.
+type charge_logger, domain;
+type charge_logger_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(charge_logger)
+
+# Сток: battery/usb supply → у нас sysfs_power_supply (genfs), плюс batteryinfo/wake_lock
+allow charge_logger sysfs_power_supply:dir r_dir_perms;
+allow charge_logger sysfs_power_supply:file rw_file_perms;
+allow charge_logger sysfs_batteryinfo:dir r_dir_perms;
+allow charge_logger sysfs_batteryinfo:file r_file_perms;
+allow charge_logger sysfs_wake_lock:file rw_file_perms;
+allow charge_logger self:capability2 block_suspend;
+
+# CSV: собственный тип стока, иначе append уходил в широкий vendor_data_file
+allow charge_logger charge_log_file:dir rw_dir_perms;
+allow charge_logger charge_log_file:file create_file_perms;
+
+# Сток: регистрация слушателя suspend. Сам домен system_suspend вендорной политике
+# не виден (в plat_pub_versioned есть только *_service/*_hwservice), поэтому binder-вызов
+# не добавляем — до появления AVC; find сервиса оставляем.
+allow charge_logger hal_system_suspend_service:service_manager find;

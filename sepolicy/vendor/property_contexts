@@ -6,3 +6,12 @@ persist.vendor.goodix.            u:object_r:vendor_fp_prop:s0
 persist.vendor.sys.fp.            u:object_r:vendor_fp_prop:s0
 ro.hardware.fp.                   u:object_r:vendor_fp_prop:s0
 vendor.fps_hal.                   u:object_r:vendor_fp_prop:s0
+
+# B31: точные имена из стока 305 vendor_property_contexts. Свойства существуют на телефоне
+# (getprop -Z сейчас vendor_default_prop), читателей/писателей см. properties.te.
+vendor.sys.rpmb_state             u:object_r:vendor_payment_security_prop:s0
+vendor.sys.feature_state          u:object_r:vendor_payment_security_prop:s0
+ro.vendor.touchfeature.type       u:object_r:vendor_touchfeature_prop:s0
+persist.vendor.touchfeature.      u:object_r:vendor_touchfeature_prop:s0
+ro.vendor.touch.touchscheduler.enable u:object_r:vendor_touchfeature_prop:s0
+vendor.panel.color                u:object_r:vendor_panel_color_prop:s0

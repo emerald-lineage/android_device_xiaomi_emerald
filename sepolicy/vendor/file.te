@@ -15,3 +15,19 @@ type touchfeature_device, dev_type;
 
 # Thermal (mi_thermald читает /sys/devices/virtual/thermal/thermal_message/sconfig)
 type vendor_sysfs_thermalconfig, sysfs_type, fs_type;
+
+# B31: типы стока 305 для узлов, которые реально есть на телефоне (метки — genfs_contexts/
+# file_contexts ниже). Все имена и атрибуты сверены с vendor_sepolicy.cil стока.
+#
+# charge_logger/misys: /data/vendor/charge_logger/charge_logger_a.csv (сток: vendor_file_contexts:1255)
+type charge_log_file, file_type, data_file_type;
+# tpevent: /data/vendor/mqsas_common (сток: vendor_file_contexts:1188)
+type mqsas_common_file, file_type, data_file_type;
+# touchfeature/tpevent/panel-info-sh: /sys/devices/virtual/touch/touch_dev/*
+type sysfs_touch_hostprocess, fs_type, sysfs_type;
+# tpevent: /proc/tp_lockdown_info (сток: genfscon proc)
+type proc_tp_lockdown, fs_type, proc_type;
+# mimd2: /proc/mimdlog, /proc/global_reclaim, /sys/module/perf_helper/mimd/mimdtrigger
+type vendor_proc_mimdlog, fs_type, proc_type;
+type vendor_proc_global_reclaim, fs_type, proc_type;
+type sysfs_mimdtrigger, fs_type, sysfs_type;

@@ -1,0 +1,33 @@
+# vendor.xiaomi.hardware.mimd2 (pid 1108, root, u:r:init:s0) — сток 305: hal_mimd_default,
+# файл vendor_file_contexts:193. HIDL-сервиса IMimd на A16 нет (hwservicemanager остановлен),
+# но сам демон памяти запущен с post-fs-data и работает с /proc, cgroup и sysfs.
+# При Enforcing без домена init не запустит бинарь.
+type hal_mimd_default, domain;
+type hal_mimd_default_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(hal_mimd_default)
+
+allow hal_mimd_default self:capability { chown sys_resource };
+allow hal_mimd_default self:capability2 block_suspend;
+
+# Сток: /sys/module/perf_helper/mimd/mimdtrigger (у нас получает свой тип по genfs)
+allow hal_mimd_default sysfs_mimdtrigger:dir r_dir_perms;
+allow hal_mimd_default sysfs_mimdtrigger:file rw_file_perms;
+allow hal_mimd_default sysfs_wake_lock:file rw_file_perms;
+
+# Сток: /proc/mimdlog (write), /proc/global_reclaim (rw)
+allow hal_mimd_default vendor_proc_mimdlog:file w_file_perms;
+allow hal_mimd_default vendor_proc_global_reclaim:file rw_file_perms;
+
+# Сток: чтение памяти/давления и запись тюнинга VM (типы платформы существуют)
+allow hal_mimd_default { proc_meminfo proc_vmstat proc_zoneinfo proc_pagetypeinfo
+    proc_pressure_cpu proc_pressure_io proc_pressure_mem proc_swaps proc_vmallocinfo
+    proc_slabinfo }:file r_file_perms;
+allow hal_mimd_default { proc_dirty proc_drop_caches proc_extra_free_kbytes
+    proc_watermark_scale_factor proc_max_map_count proc_overcommit_memory
+    proc_page_cluster }:file rw_file_perms;
+
+allow hal_mimd_default cgroup:file { getattr open read setattr };
+
+# Сток: вызов system_app (учёт/аппопсы)
+binder_call(hal_mimd_default, system_app)

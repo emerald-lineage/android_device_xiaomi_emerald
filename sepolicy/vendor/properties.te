@@ -1,0 +1,25 @@
+# B31: разрешения на новые property-типы (property.te/property_contexts).
+# Списки читателей/писателей — из стока 305 vendor_sepolicy.cil; добавлены только те,
+# что подтверждены свойством/AVC. Свойства «на всякий случай» не добавлялись.
+
+# --- vendor_payment_security_prop: vendor.sys.rpmb_state=22 (подтверждено getprop)
+set_prop(hal_mtdservice_default, vendor_payment_security_prop)
+set_prop(hal_mfidoca_default, vendor_payment_security_prop)
+set_prop(hal_mlipay_default, vendor_payment_security_prop)
+set_prop(hal_mrm_default, vendor_payment_security_prop)
+get_prop(hal_tidaservice_default, vendor_payment_security_prop)
+get_prop(system_app, vendor_payment_security_prop)
+get_prop(platform_app, vendor_payment_security_prop)
+get_prop(shell, vendor_payment_security_prop)
+
+# --- vendor_touchfeature_prop: ro.vendor.touchfeature.type=2 (подтверждено getprop)
+set_prop(hal_touchfeature_xiaomi_default, vendor_touchfeature_prop)
+get_prop(vendor_touch_init_shell, vendor_touchfeature_prop)
+get_prop(platform_app, vendor_touchfeature_prop)
+get_prop(system_server, vendor_touchfeature_prop)
+get_prop(system_app, vendor_touchfeature_prop)
+get_prop(surfaceflinger, vendor_touchfeature_prop)
+get_prop(shell, vendor_touchfeature_prop)
+
+# --- vendor_panel_color_prop: vendor.panel.color=black (подтверждено getprop)
+get_prop(shell, vendor_panel_color_prop)

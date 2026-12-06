@@ -1,0 +1,3 @@
+# Legacy displayfeature регистрирует DisplayFeatureControl в vndservicemanager
+# (сток 305: vendor/etc/selinux/vndservice_contexts:42).
+DisplayFeatureControl                  u:object_r:vendor_DisplayFeatureControl_service:s0

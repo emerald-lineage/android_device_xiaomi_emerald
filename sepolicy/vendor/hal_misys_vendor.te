@@ -65,6 +65,10 @@ allow hal_misys_vendor_default persist_data_file:dir create_dir_perms;
 allow hal_misys_vendor_default persist_data_file:file create_file_perms;
 allow hal_misys_vendor_default vendor_data_file:dir { search write add_name };
 allow hal_misys_vendor_default vendor_data_file:file { read write create getattr setattr open };
+# B31: поток ChargerLogger дописывает /data/vendor/charge_logger/charge_logger_a.csv
+# (AVC 93×append). Файл теперь размечен charge_log_file (file_contexts), не vendor_data_file;
+# правило только на append, без остальных прав vendor_data_file.
+allow hal_misys_vendor_default charge_log_file:file { getattr open append };
 allow hal_misys_vendor_default aee_exp_vendor_file:dir create_dir_perms;
 allow hal_misys_vendor_default aee_exp_vendor_file:file create_file_perms;
 allow hal_misys_vendor_default vfat:dir create_dir_perms;

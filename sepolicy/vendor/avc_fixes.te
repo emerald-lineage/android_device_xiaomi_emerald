@@ -1,0 +1,34 @@
+# AVC-исправления B31 для не-Xiaomi доменов (типы платформы/MediaTek уже существуют).
+# Источник — AVC-снимок 04.12 и сток 305 vendor_sepolicy.cil; правки точечные.
+
+# mtk_hal_power пишет 1 в /sys/devices/virtual/thermal/thermal_message/boost
+# (AVC 13×write, метка sysfs_therm есть, правила не было; сток: sysfs_therm dir/file).
+allow mtk_hal_power sysfs_therm:dir r_dir_perms;
+allow mtk_hal_power sysfs_therm:file rw_file_perms;
+
+# mtk_hal_power читает /proc/<fingerprint-pid>/comm (FOD-hint; AVC 4×getattr/search + open/read).
+# Это не широкий proc: доступ только к процессу домена hal_fingerprint_default.
+allow mtk_hal_power hal_fingerprint_default:dir { getattr search };
+allow mtk_hal_power hal_fingerprint_default:file r_file_perms;
+
+# mtk_hal_light пишет brightness_clone в disp_feature (AVC 15×open, 15×read write).
+# Узел теперь размечен vendor_displayfeature_sysfs (genfs_contexts), правило узкое.
+allow mtk_hal_light vendor_displayfeature_sysfs:dir r_dir_perms;
+allow mtk_hal_light vendor_displayfeature_sysfs:file rw_file_perms;
+
+# hal_sensors_default → hal_audio_default (AVC 18×call; сток: binder call)
+allow hal_sensors_default hal_audio_default:binder call;
+
+# /dev/elliptic0 (ультразвуковой proximity EmeraldUdfps) — сейчас device (AVC 13×open/read/ioctl).
+# Метка стока: sensors_device (vendor_file_contexts:1371); правило только на неё.
+allow hal_sensors_default sensors_device:dir r_dir_perms;
+allow hal_sensors_default sensors_device:chr_file rw_file_perms;
+
+# mnld: /dev/hf_manager (AVC 5×ioctl, 4×open/read write) и servicemanager
+allow mnld hf_manager_device:dir r_dir_perms;
+allow mnld hf_manager_device:chr_file rw_file_perms;
+binder_call(mnld, servicemanager)
+
+# system_server опрашивает citsensor HAL (AVC 115×call; сток: ровно это)
+allow system_server vendor_hal_citsensorservice_xiaomi_service:service_manager find;
+binder_call(system_server, vendor_hal_citsensorservice_xiaomi_default)

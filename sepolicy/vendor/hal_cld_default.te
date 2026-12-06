@@ -1,0 +1,27 @@
+# vendor.xiaomi.hardware.cld_aidl-service (pid 1188, u:r:init:s0) — сток 305:
+# hal_cld_default, vendor_service_contexts:183 (ICld), файл vendor_file_contexts:269.
+# Сервис облачных проверок/Gsort; при Enforcing без домена не стартует.
+type hal_cld_default, domain;
+type hal_cld_default_exec, exec_type, file_type, vendor_file_type;
+type hal_cld_service, service_manager_type;
+
+init_daemon_domain(hal_cld_default)
+binder_use(hal_cld_default)
+add_service(hal_cld_default, hal_cld_service)
+
+# Сток: собственный kobject-uevent сокет и чтение /sys/block (поиск gsort).
+allow hal_cld_default self:netlink_kobject_uevent_socket { read write create setopt bind };
+allow hal_cld_default sysfs_devices_block:dir r_dir_perms;
+allow hal_cld_default sysfs_devices_block:file r_file_perms;
+
+# Сток: cld вызывает system_server; system_server/system_app — клиенты ICld.
+binder_call(hal_cld_default, system_server)
+allow system_server hal_cld_service:service_manager find;
+binder_call(system_server, hal_cld_default)
+allow system_app hal_cld_service:service_manager find;
+binder_call(system_app, hal_cld_default)
+
+# gsort НЕ размечен в этом пакете: AVC показывает, что открывается сам inode
+# /dev/block/sdc70 (u:object_r:block_device), а не by-name/gsort. Метка симлинка
+# (сток vendor_file_contexts:1473) на blk_file не влияет; нужен механизм разметки
+# самого узла — отложено до отдельной проверки (см. отчёт B31, §риски).

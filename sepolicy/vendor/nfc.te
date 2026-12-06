@@ -1,0 +1,16 @@
+# NFC (B31-A §5.1). Оба процесса уже работают в u:r:hal_nfc_default:s0:
+#   android.hardware.nfc-service-tms (pid 1132), android.hardware.nfc2-service.nxp (pid 602)
+# и регистрируют AIDL-сервисы, которых нет в наших service_contexts:
+#   vendor.tms.tmsnfc_aidl.ITmsNfc/default   (сток vendor_service_contexts:155)
+# NXP-сервис (vendor.nxp.nxpnfc_aidl.INxpNfc/default) уже размечен в
+# device/mediatek/sepolicy_vndr/base/vendor/service_contexts как hal_nfc_service; платформенные
+# hal_attribute_service(hal_nfc, ...) дают hal_nfc_default (hal_nfc_server) add/find и nfc
+# (hal_client_domain(nfc, hal_nfc)) find, поэтому своего типа/строки не заводим — иначе дубль
+# ключа с разными типами (B32 RISK).
+# HIDL tmsnfc_hwservice не добавляем: hwservicemanager на A16 остановлен (проверено на телефоне).
+type tmsnfc_aidl_service, service_manager_type;
+
+allow hal_nfc_default tmsnfc_aidl_service:service_manager { add find };
+
+# Клиент com.android.nfc (u:r:nfc) находит TMS-сервис
+allow nfc tmsnfc_aidl_service:service_manager find;
