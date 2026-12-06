@@ -18,6 +18,9 @@ add_service(vendor_hal_displayfeature_xiaomi_default, vendor_hal_displayfeature_
 allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_sysfs:dir r_dir_perms;
 allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_sysfs:file rw_file_perms;
 allow vendor_hal_displayfeature_xiaomi_default vendor_displayfeature_device:chr_file rw_file_perms;
+# B37 (AVC B36): AIDL HAL открывает /dev/binderfs/vndbinder на старте (read/write/open/ioctl/map).
+# Узкое право на узел; vndbinder_use() шире — find/call к vndservicemanager AVC не просит.
+allow vendor_hal_displayfeature_xiaomi_default vndbinder_device:chr_file rw_file_perms;
 
 allow vendor_hal_displayfeature_xiaomi_default sysfs_leds:dir r_dir_perms;
 allow vendor_hal_displayfeature_xiaomi_default sysfs_leds:file rw_file_perms;

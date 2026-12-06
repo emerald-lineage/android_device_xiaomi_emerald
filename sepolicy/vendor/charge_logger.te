@@ -15,6 +15,10 @@ allow charge_logger sysfs_batteryinfo:file r_file_perms;
 allow charge_logger sysfs_wake_lock:file rw_file_perms;
 allow charge_logger self:capability2 block_suspend;
 
+# B37 (сток 305, stock305.cil:10841): собственный kobject-uevent сокет.
+# AVC B36 — create/bind на старте и циклический read (50 за окно).
+allow charge_logger self:netlink_kobject_uevent_socket { read create bind setopt };
+
 # CSV: собственный тип стока, иначе append уходил в широкий vendor_data_file
 allow charge_logger charge_log_file:dir rw_dir_perms;
 allow charge_logger charge_log_file:file create_file_perms;

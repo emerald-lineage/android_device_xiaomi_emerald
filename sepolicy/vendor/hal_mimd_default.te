@@ -21,8 +21,11 @@ allow hal_mimd_default vendor_proc_global_reclaim:file rw_file_perms;
 
 # Сток: чтение памяти/давления и запись тюнинга VM (типы платформы существуют)
 allow hal_mimd_default { proc_meminfo proc_vmstat proc_zoneinfo proc_pagetypeinfo
-    proc_pressure_cpu proc_pressure_io proc_pressure_mem proc_swaps proc_vmallocinfo
+    proc_pressure_cpu proc_pressure_io proc_swaps proc_vmallocinfo
     proc_slabinfo }:file r_file_perms;
+# B37 (AVC B36): mimd настраивает давление памяти — запись в /proc/pressure/memory.
+# Сток 305: ioctl read write getattr lock append map open; расширяем только на write.
+allow hal_mimd_default proc_pressure_mem:file { r_file_perms write };
 allow hal_mimd_default { proc_dirty proc_drop_caches proc_extra_free_kbytes
     proc_watermark_scale_factor proc_max_map_count proc_overcommit_memory
     proc_page_cluster }:file rw_file_perms;

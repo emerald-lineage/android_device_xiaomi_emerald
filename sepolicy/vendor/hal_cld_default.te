@@ -10,7 +10,7 @@ binder_use(hal_cld_default)
 add_service(hal_cld_default, hal_cld_service)
 
 # Сток: собственный kobject-uevent сокет и чтение /sys/block (поиск gsort).
-allow hal_cld_default self:netlink_kobject_uevent_socket { read write create setopt bind };
+allow hal_cld_default self:netlink_kobject_uevent_socket { read write create getopt setopt bind };
 allow hal_cld_default sysfs_devices_block:dir r_dir_perms;
 allow hal_cld_default sysfs_devices_block:file r_file_perms;
 

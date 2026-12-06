@@ -60,6 +60,11 @@ get_prop(hal_mtdservice_default, vendor_fp_prop)
 get_prop(hal_mtdservice_default, vendor_default_prop)
 get_prop(hal_mtdservice_default, bootloader_prop)
 
+# B41: mtd — штатный клиент KeyMint (hal_keymint_client). Платформенные
+# hal_keymint.te и binder_call(hal_keymint_client, hal_keymint_server) уже дают
+# find/call/transfer/fd; явные правила B39 убраны — они нарушали neverallow A16.
+hal_client_domain(hal_mtdservice_default, hal_keymint)
+
 # --- tida (client mtd; сам вызывает mtd)
 init_daemon_domain(hal_tidaservice_default)
 binder_use(hal_tidaservice_default)

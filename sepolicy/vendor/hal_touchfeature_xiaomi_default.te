@@ -31,6 +31,9 @@ allow hal_touchfeature_xiaomi_default sysfs_boot_mode:file r_file_perms;
 
 # ro.vendor.touchfeature.type и persist.vendor.touchfeature.* — точный тип из стока
 # (set_prop/get_prop централизованы в properties.te)
+# B37 (AVC B36): HAL читает state hwservicemanager на старте; сток 305 —
+# (allow hal_touchfeature_xiaomi_default hwservicemanager_prop (file (read getattr map open))).
+get_prop(hal_touchfeature_xiaomi_default, hwservicemanager_prop)
 
 # Сток: соединение с сокетом tpevent (toucheventcheck)
 allow hal_touchfeature_xiaomi_default tpevent:unix_stream_socket connectto;

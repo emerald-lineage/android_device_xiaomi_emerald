@@ -15,3 +15,8 @@ ro.vendor.touchfeature.type       u:object_r:vendor_touchfeature_prop:s0
 persist.vendor.touchfeature.      u:object_r:vendor_touchfeature_prop:s0
 ro.vendor.touch.touchscheduler.enable u:object_r:vendor_touchfeature_prop:s0
 vendor.panel.color                u:object_r:vendor_panel_color_prop:s0
+
+# B37 (сток 305 vendor_property_contexts:1424,1447): свойства аттестации/платежей.
+# Разрешения set_prop уже есть в properties.te; меняется только метка.
+persist.vendor.sys.attestation.status  u:object_r:vendor_payment_security_prop:s0
+odm.security.rootpub.load              u:object_r:vendor_payment_security_prop:s0

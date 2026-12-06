@@ -28,3 +28,8 @@ vendor.xiaomi.hardware.fingerprintextension.IXiaomiFingerprint/default u:object_
 vendor.tms.tmsnfc_aidl.ITmsNfc/default                            u:object_r:tmsnfc_aidl_service:s0
 # vendor.nxp.nxpnfc_aidl.INxpNfc/default — уже размечен hal_nfc_service в
 # device/mediatek/sepolicy_vndr/base/vendor/service_contexts:2 (B32: убран дубль ключа).
+
+# B37 (сток 305 vendor_service_contexts:164,175): сервисы уже регистрируются на телефоне,
+# но их имена не были размечены. add_service в hal_misys_vendor.te/hal_mitee.te уже есть.
+vendor.xiaomi.hardware.mtkblackbox.IMtkblackboxImpl/default        u:object_r:hal_misys_vendor_service:s0
+vendor.xiaomi.hardware.misauth.IMiSharedAuth/default               u:object_r:hal_mrm_service:s0
