@@ -78,3 +78,10 @@ genfscon sysfs /devices/platform/soc/11270000.ufshci/auto_hibern8               
 # В стоке 305 этот каталог размечен целиком (genfscon .../5-0062/wakeup → sysfs_wakeup);
 # у нас была строка только для 5-0061. У платформенного system_suspend правило на sysfs_wakeup есть.
 genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/wakeup               u:object_r:sysfs_wakeup:s0
+
+# --- B69: system_suspend читает name у второго wakeup-узла (AVC B68, 2×open/read,
+# путь /sys/devices/platform/soc/soc:hq_chg_manager/wakeup/wakeup24/name).
+# Сток 305 genfscon (CIL:86250): .../soc:hq_chg_manager/wakeup → sysfs_wakeup, т.е. каталог
+# размечен целиком, вместе с wakeup24. Правило system_suspend на sysfs_wakeup платформенное
+# (dir/file/lnk_file чтение) — добавлена только метка, allow не нужен.
+genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/wakeup                  u:object_r:sysfs_wakeup:s0

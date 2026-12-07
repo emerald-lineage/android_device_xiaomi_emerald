@@ -85,6 +85,12 @@ vendor.boostfwk.rescue.checkpoint      u:object_r:vendor_mtk_boostfwk_prop:s0
 # mtk_hal_power set_prop на него уже есть (b65_enforcing_gaps.te), состав читателей тот же
 # (mtk_core_property_type). Новый тип ради имени не заводим.
 vendor.boostfwk.scroll.duration.h      u:object_r:vendor_mtk_boostfwk_prop:s0
+# B69: второй узел того же семейства — mtk_hal_power пишет vendor.boostfwk.scroll.duration.v
+# (AVC B68, 1×set в vendor_default_prop). Сток 305 vendor_property_contexts:593 — свой тип
+# vendor_mtk_boostfwk_scroll_duration_v_prop, которого в публичной MTK-политике нет;
+# в стоковом CIL он в mtk_core_property_type и не public, права mtk_hal_power (file read + set)
+# те же, что у .h → метим существующим vendor_mtk_boostfwk_prop, новый тип не заводим.
+vendor.boostfwk.scroll.duration.v      u:object_r:vendor_mtk_boostfwk_prop:s0
 
 # B67: свойства initprop_bin (сток 305 vendor_property_contexts:565-571). Пишет сам initprop_bin
 # (отдельный домен, avc_fixes.te); без метки set уходит в vendor_default_prop, где ему не место.

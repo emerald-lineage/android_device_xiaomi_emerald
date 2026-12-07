@@ -45,3 +45,39 @@ init_daemon_domain(initprop_bin)
 allow initprop_bin nvram_device:blk_file { read write open };
 # ro.vendor.oem.* — метка стока vendor_initprop_bin_prop (property_contexts).
 set_prop(initprop_bin, vendor_initprop_bin_prop)
+
+# --- B69: читатели vendor_initprop_bin_prop (AVC B68: файл
+# /dev/__properties__/u:object_r:vendor_initprop_bin_prop:s0 — vendor_init 11×,
+# hal_mtdservice_default 8×, read/open/getattr/map). Сток 305 читает этот тип ещё и
+# shell/system_app/cittest_app/cqrtest_app/vendor_hal_citsensorservice_xiaomi_default —
+# их в AVC B68 нет, поэтому выдаём только двум пострадавшим, набор прав — стоковый get_prop.
+get_prop(vendor_init, vendor_initprop_bin_prop)
+get_prop(hal_mtdservice_default, vendor_initprop_bin_prop)
+
+# --- B69: initprop_bin — device-specific права, которых не хватило домену (AVC B68, 21).
+# Каждая строка сверена со стоковым CIL 305 (vendor domains initprop_bin/vendor_init);
+# добавлено только то, что попало в AVC.
+# nvdata: AVC search dir + read/open/getattr (FILE_VER, WIFI). Сток initprop_bin:
+# dir { write search }, file { read write create getattr open } — берём read-часть без write/create.
+allow initprop_bin nvdata_file:dir search;
+allow initprop_bin nvdata_file:file { read getattr open };
+# /proc/cmdline и /proc/bootconfig: AVC read/open/getattr; в стоке initprop_bin — r_file_perms.
+allow initprop_bin proc_cmdline:file r_file_perms;
+allow initprop_bin proc_bootconfig:file r_file_perms;
+# persist.radio.multisim.config (strings vendor/bin/initprop_bin) — plat-тип radio_control_prop;
+# у стокового initprop_bin своего правила нет. Read-права взяты из стоковой СОБРАННОЙ политики:
+# precompiled_sepolicy 305 → allow vendor_init radio_control_prop file {read getattr map open}
+# (CIL:69271; источник — frozen plat 202504_plat_sepolicy.cil:30988); set не переносим.
+get_prop(initprop_bin, radio_control_prop)
+# /sys/firmware/devicetree/base/firmware/android: AVC search dir + read/open/getattr compatible.
+# dir search — у стокового initprop_bin (vendor_sepolicy.cil:9066, версионный тип _202504);
+# file r_file_perms — набор стоковой СОБРАННОЙ политики для vendor_init
+# (precompiled_sepolicy 305, CIL:69906: allow vendor_init sysfs_dt_firmware_android file {...}),
+# без write/setattr/append.
+allow initprop_bin sysfs_dt_firmware_android:dir search;
+allow initprop_bin sysfs_dt_firmware_android:file r_file_perms;
+# Обход путей на старте: AVC search dir. В стоке — ровно dir search на block_device,
+# mnt_vendor_file и (через атрибут) gsi_metadata_file_type; blk_file не трогаем.
+allow initprop_bin block_device:dir search;
+allow initprop_bin mnt_vendor_file:dir search;
+allow initprop_bin gsi_metadata_file_type:dir search;
