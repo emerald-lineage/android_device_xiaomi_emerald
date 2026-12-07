@@ -81,3 +81,34 @@ allow initprop_bin sysfs_dt_firmware_android:file r_file_perms;
 allow initprop_bin block_device:dir search;
 allow initprop_bin mnt_vendor_file:dir search;
 allow initprop_bin gsi_metadata_file_type:dir search;
+
+# --- B73: ровно измеренные функциональные отказы B72 под Enforcing (AVC-снимок
+# logs/phone/2026-12-07-2308-enforcing-b72). Каждое правило сверено с собранной политикой стока 305
+# (precompiled_sepolicy из vendor 305 → CIL); ничего шире стока не добавлено. Группы, которые в стоке
+# ровно так же запрещены (radio_prop/default_prop set, default_prop file read, debugfs create,
+# dac_override, mbrain find), сознательно НЕ правились — см. отчёт B73.
+
+# 1) Dolby DMS: регистрация AIDL-сервиса в servicemanager. AVC B72 — 12×
+#    hal_aidl_dms_default servicemanager:binder call, из-за него dms-hal падал на
+#    CHECK(status == STATUS_OK) (status=-129) и перезапускался каждые ~5 с.
+#    Сток 305 CIL: allow hal_aidl_dms_server servicemanager (binder (call transfer)) — там правило
+#    висит на атрибуте hal_aidl_dms_server; наш домен объявлен вручную (hal_dms_default.te) и правило
+#    потерялось. Цель вызова — сам servicemanager (IServiceManager: addService/getService), это не
+#    service_manager find на чужой сервис.
+allow hal_aidl_dms_default servicemanager:binder { call transfer };
+
+# 2) Network optimization HAL: тот же отказ (AVC B72 — 12× mtk_hal_nwk_opt servicemanager:binder call;
+#    процесс выходил с status=1, init сдался после 4 попыток). Сток 305 CIL: ровно это правило.
+allow mtk_hal_nwk_opt servicemanager:binder { call transfer };
+
+# 3) vendor_init выставляет FOD-свойства (AVC B72 — 6× set): persist.vendor.sys.fp.fod.location.X_Y,
+#    …fod.size.width_height, ro.hardware.fp.fod, ro.hardware.fp.fod.location,
+#    ro.hardware.fp.fod.touch.ctl.version, persist.vendor.sys.fp.expolevel. Все они размечены
+#    vendor_fp_prop (наш property_contexts, как в стоке 305 vendor_property_contexts:1452,1455).
+#    Сток 305 CIL: allow vendor_init vendor_fp_prop (property_service (set)).
+allow vendor_init vendor_fp_prop:property_service set;
+
+# 4) vendor_init пишет persist.vendor.meta.connecttype (AVC B72 — 1× set). Метка стоковая —
+#    vendor_mtk_meta_connecttype_prop (наш property_contexts; сток vendor_property_contexts:166).
+#    Сток 305 CIL: allow vendor_init vendor_mtk_meta_connecttype_prop (property_service (set)).
+allow vendor_init vendor_mtk_meta_connecttype_prop:property_service set;
