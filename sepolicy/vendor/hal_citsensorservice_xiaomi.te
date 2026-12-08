@@ -30,6 +30,10 @@ allow vendor_hal_citsensorservice_xiaomi_default input_device:chr_file { ioctl o
 allow vendor_hal_citsensorservice_xiaomi_default mnt_vendor_file:dir search;
 allow vendor_hal_citsensorservice_xiaomi_default mnt_vendor_file:file create_file_perms;
 allow vendor_hal_citsensorservice_xiaomi_default mtk_hal_composer_ext_hwservice:hwservice_manager find;
+# B75: IComposerExt — AIDL-сервис (servicemanager), а не hwservice. Прямой `allow … find` нельзя:
+# mtk_hal_composer_ext_service защищён neverallow из hal_attribute_service (B58), штатный путь —
+# клиентская декларация, она же даёт find через hal_mtk_composer_ext_client (как у mtk_hal_pq).
+hal_client_domain(vendor_hal_citsensorservice_xiaomi_default, hal_mtk_composer_ext)
 allow vendor_hal_citsensorservice_xiaomi_default nvcfg_file:file create_file_perms;
 allow vendor_hal_citsensorservice_xiaomi_default nvcfg_file:dir create_dir_perms;
 allow vendor_hal_citsensorservice_xiaomi_default persist_data_file:dir create_dir_perms;
