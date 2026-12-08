@@ -50,7 +50,7 @@ system_ext/priv-app/MtkGbaService/MtkGbaService.apk
 # (vendor_dlkm) is not here any more: the platform makes it itself.
 # MODULE=emerald_blob_<name> keeps the file name (stem) while giving the prebuilt module a name no
 # module of the source tree has; MAKE_COPY_RULE_ONLY installs a file without a module.
-# 645 libraries are not listed: the platform installs its own build of them into the vendor image
+# 615 libraries are not listed: the platform installs its own build of them into the vendor image
 # (FROM_SOURCE in vendor-blobs/list.py, see there for why and for the ABI check).
 # The static RROs (/overlay/*.apk) are in the device tree: prebuilts/overlays/.
 vendor/apex/com.google.android.widevine.nonupdatable.apex
@@ -160,6 +160,7 @@ vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.hw.touchfeature-service;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl;MAKE_COPY_RULE_ONLY
 vendor/bin/hw/vtservice_aidl;MAKE_COPY_RULE_ONLY
+vendor/bin/hw/wpa_supplicant;MAKE_COPY_RULE_ONLY
 vendor/bin/hypsys_vendor;MAKE_COPY_RULE_ONLY
 vendor/bin/init.insmod.sh;MAKE_COPY_RULE_ONLY
 vendor/bin/init.pstore_blk.sh;MAKE_COPY_RULE_ONLY
@@ -1288,6 +1289,7 @@ vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.mitee.x
 vendor/etc/vintf/manifest/android.hardware.usb-aidl-service.mediatek.xml
 vendor/etc/vintf/manifest/android.hardware.usb.gadget-aidl-service.mediatek.xml
 vendor/etc/vintf/manifest/android.hardware.wifi-service.xml;MAKE_COPY_RULE_ONLY
+vendor/etc/vintf/manifest/android.hardware.wifi.supplicant.xml;MAKE_COPY_RULE_ONLY
 vendor/etc/vintf/manifest/dms-service.xml
 vendor/etc/vintf/manifest/dumpstate-xiaomi.xml
 vendor/etc/vintf/manifest/em_hal_service.xml

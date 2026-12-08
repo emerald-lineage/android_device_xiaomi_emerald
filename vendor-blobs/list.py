@@ -16,7 +16,7 @@ Rules, all applied from scratch so the result does not depend on earlier fixes:
     (MODULE=emerald_blob_...) with the file name kept by stem, so a blob never fights a source module
     for the vendor partition (AIDL/HIDL interface libraries, vendor_available libraries);
   * libraries that exist in the tree only as system_ext modules are plain copies too;
-  * paths the platform installs into the vendor image itself are not listed at all (FROM_SOURCE, 652 of
+  * paths the platform installs into the vendor image itself are not listed at all (FROM_SOURCE, 615 of
     them): soong packs the vendor variant of every vendor_available module in PRODUCT_PACKAGES, and a
     second rule for the same path is a kati error.
 """
@@ -113,7 +113,20 @@ COPY_RULE_ONLY = {
 #     installed to /vendor/lib64/hw/ by a plain PRODUCT_COPY_FILES in device.mk: that directory is in
 #     the vendor namespace search path and no platform rule targets it, so no kati conflict.
 # libbinder needs no change: a HAL started by init resolves the system /system/lib64/libbinder.so.
-# wlan_assistant, supplicant and hostapd stay as they are.
+# wlan_assistant and hostapd stay as they are.
+#
+# Task 77 (08.12): the supplicant is the stock MTK binary again. The platform
+# external/wpa_supplicant_8 puts its own wpa_supplicant at /bin/hw/wpa_supplicant, but the stock init
+# rc (a blob) starts it as root and expects the MTK binary to drop to user wifi itself; the AOSP one
+# does not, so it runs as uid 0 without CAP_DAC_OVERRIDE and cannot read
+# /data/vendor/wifi/wpa/wpa_supplicant.conf (wifi:wifi 660) - "Cannot set RW", "Conf file does not
+# exist", ISupplicantStaIface.addIface fails, Wi-Fi stays off (report B76). Stock 305 binary is AIDL V4
+# (3 583 168 B) and its stock vintf fragment also says version 4, so both come back as blobs; the
+# platform modules are disabled in the fork (wpa_supplicant binary and its fragment). Two libraries
+# the stock binary imports stay platform-built, installed to /vendor by the emerald_vendor_deps_180
+# holder (vendor-platform-libs.mk): /lib64/android.hardware.wifi.supplicant-V4-ndk.so (a frozen AIDL
+# version - no per-version "enabled: false", and the platform never packed it while its own binary
+# used V5) and /lib64/libkeystore-engine-wifi-hidl.so (same source, exports EVP_PKEY_from_keystore).
 #
 # Regenerate after a build reports more duplicates: README.md, "FROM_SOURCE".
 FROM_SOURCE = {
@@ -134,7 +147,6 @@ FROM_SOURCE = {
     '/bin/hw/android.hardware.memtrack-service.mediatek',
     '/bin/hw/android.hardware.nfc2-service.nxp',
     '/bin/hw/android.hardware.sensors-service.multihal',
-    '/bin/hw/wpa_supplicant',
     '/bin/logwrapper',
     '/bin/sh',
     '/bin/toolbox',
@@ -225,7 +237,6 @@ FROM_SOURCE = {
     '/etc/vintf/manifest/memtrack-mediatek.xml',
     '/etc/vintf/manifest/nfc2-service-nxp.xml',
     '/etc/vintf/manifest/android.hardware.wifi.hostapd.xml',
-    '/etc/vintf/manifest/android.hardware.wifi.supplicant.xml',
     '/lib/android.frameworks.sensorservice-V1-ndk.so',
     '/lib/android.hardware.audio.common-V3-ndk.so',
     '/lib/android.hardware.audio.common-V4-ndk.so',

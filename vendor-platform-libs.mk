@@ -21,8 +21,12 @@
 
 # Сервисы и демоны раздела: сток их содержал, у нас не было ни бинарника, ни init-скрипта.
 # Без vndservicemanager не поднимается ни один vendor-HAL (это менеджер сервисов раздела), без
-# wpa_supplicant/hostapd нет wifi. Найдено 27.11 вторым аудитом — по init-скриптам образа: сервис
+# hostapd нет wifi. Найдено 27.11 вторым аудитом — по init-скриптам образа: сервис
 # есть, бинарника нет.
+# wpa_supplicant (B77, 08.12): платформенный бинарник отсюда убран — он не может открыть
+# /data/vendor/wifi/wpa/wpa_supplicant.conf под стоковым rc (тот запускает root и ждёт, что MTK-
+# бинарник сам сбросит привилегии до wifi), Wi-Fi не включался (отчёт B76). Бинарник и его VINTF-
+# фрагмент снова стоковые, из блобов; модули платформы выключены в форке external/wpa_supplicant_8.
 # Wi-Fi HAL (задача 55): платформенного android.hardware.wifi-service-lazy (AIDL V4) здесь больше
 # нет — он ставил V4-бинарник и V4-VINTF-фрагмент, а его libwifi-hal.so 33 552 Б оказалась заглушкой
 # (HAL падал на "Can not initialize the vendor function pointer table"). Сток 305 держит тот же
@@ -44,13 +48,15 @@ PRODUCT_PACKAGES += \
     android.hardware.nfc2-service.nxp \
     android.hardware.sensors-service.multihal \
     vndservicemanager \
-    wlan_assistant \
-    wpa_supplicant
+    wlan_assistant
 
-# Тянут в /vendor 177 библиотек из DT_NEEDED файлов раздела (по одной в shared_libs на модуль,
-# разрядности — ровно нужные образу; транзитивные зависимости soong ставит сам). Модулей 177, а не один:
+# Тянут в /vendor 178 библиотек из DT_NEEDED файлов раздела (по одной в shared_libs на модуль,
+# разрядности — ровно нужные образу; транзитивные зависимости soong ставит сам). Модулей 178, а не один:
 # soong запрещает графу зависеть от двух версий одного aidl_interface, проверка транзитивная —
 # 17:14 упало на audio.effect V2+V3, 17:20 на graphics.common V6+V7, где V7 пришёл транзитивно.
+# 177 — из аудита DT_NEEDED; 180-й добавлен в B77: стоковый wpa_supplicant (блоб) импортирует
+# android.hardware.wifi.supplicant-V4-ndk.so и libkeystore-engine-wifi-hidl.so, а платформенный
+# бинарник, который их тянул, выключен.
 # Сами модули живут в vendor/xiaomi/emerald-platform-deps/ — не в этом дереве: зависимости
 # (libhidltransport, libhwbinder, libmnl) объявляют visibility //vendor:__subpackages__, а у нас
 # здесь soong_namespace, и soong падал на анализе. Каталог вне git-проектов: переживает repo sync,
@@ -233,7 +239,8 @@ PRODUCT_PACKAGES += \
     emerald_vendor_deps_176 \
     emerald_vendor_deps_177 \
     emerald_vendor_deps_178 \
-    emerald_vendor_deps_179
+    emerald_vendor_deps_179 \
+    emerald_vendor_deps_180
 
 # Камера (B20): android.hardware.camera.common заморожен на V2 в форке hardware/interfaces
 # (emerald-lineage, ветка main) — только после заморозки платформа собирает vendor-вариант V2,
