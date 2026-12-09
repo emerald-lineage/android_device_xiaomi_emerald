@@ -27,11 +27,9 @@ allow mtk_hal_power thermal_core_data_file:dir r_dir_perms;
 # (file read write open) — тот же узел, у нас одна общая метка.
 allow hal_sensors_default sysfs_touch_hostprocess:dir r_dir_perms;
 allow hal_sensors_default sysfs_touch_hostprocess:file { read write open };
-# find на hal_audio_service давать нельзя: hal_attribute_service(hal_audio, hal_audio_service)
-# в system/sepolicy/private/hal_audio.te — neverallow для всех, кроме hal_audio_client (сборка B64
-# упала именно на этом). На стоке сенсоры тоже не входят в hal_audio_client, т.е. там этот find
-# так же отбивается и датчики работают — поведение оставляем стоковым, только гасим аудит.
-dontaudit hal_sensors_default hal_audio_service:service_manager find;
+# B80: dontaudit на hal_audio_service убран. Допущение B64 («в стоке так же отбивается») неверно:
+# в стоковой политике 305 доступ есть, и датчик там работает. Доступ теперь дан штатным
+# hal_client_domain(hal_sensors_default, hal_audio) в avc_fixes.te (см. комментарий там).
 
 # --- hal_fingerprint_default (2 AVC): resolution_factor в touch_dev (сток: file read open)
 allow hal_fingerprint_default sysfs_touch_hostprocess:file { read open };

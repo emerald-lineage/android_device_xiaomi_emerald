@@ -19,6 +19,15 @@ allow mtk_hal_light vendor_displayfeature_sysfs:file rw_file_perms;
 # hal_sensors_default → hal_audio_default (AVC 18×call; сток: binder call)
 allow hal_sensors_default hal_audio_default:binder call;
 
+# B80: тот же путь к Audio HAL, но через servicemanager. libnotifyaudiohal.so (стоковая,
+# cbc3f830…) вызывает AServiceManager_checkService("android.hardware.audio.core.IModule/default"),
+# и без find на hal_audio_service получает nullptr: «[ELUS] Check the service failed», параметр
+# ultrasound-proximity=1 до HAL не доходит, событий proximity нет (B79). В стоке 305 это разрешение
+# есть. Прямой allow ... find не проходит платформенный neverallow (hal_attribute_service в
+# system/sepolicy/private/hal_audio.te), поэтому домен вводится в hal_audio_client штатным
+# макросом — ровно так же, как B59 сделал для hal_fingerprint_default/hal_power.
+hal_client_domain(hal_sensors_default, hal_audio)
+
 # /dev/elliptic0 (ультразвуковой proximity EmeraldUdfps) — сейчас device (AVC 13×open/read/ioctl).
 # Метка стока: sensors_device (vendor_file_contexts:1371); правило только на неё.
 allow hal_sensors_default sensors_device:dir r_dir_perms;
