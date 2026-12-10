@@ -168,6 +168,17 @@ BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm.img
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 BOARD_VENDORIMAGE_PARTITION_SIZE := 777347072
 
+# Vendor image in target-files: the standard build switch (build/make/core/Makefile, copy-image-and-
+# generate-map) that makes the packaging *depend* on the image this build produced and copy it into
+# IMAGES/ instead of re-generating it from VENDOR/ with add_img_to_target_files. Without it target-files
+# gets a second-generation image (fixed mtimes, new image UUID, APKs re-signed later by
+# sign_target_files_apks), so the OTA could never carry the exact vendor.img of the build - that is what
+# B91/B93 worked around by hand (zip -d + zip -X0 of the tested image). The package target-files built
+# this way is also what sign_and_package.sh verifies (KEEP_IMAGES=vendor + byte comparison).
+# Switched on for the whole product: it also copies system/product/system_ext images into target-files;
+# signing still drops and rebuilds those from the re-signed directories, so only vendor is kept verbatim.
+COPY_IMAGES_FOR_TARGET_FILES_ZIP := true
+
 # Owner/group/mode of the vendor partition as the stock image has them (gid shell, 0751 directories),
 # read from the image itself - see the file.
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/configs/fs_config/emerald_fs_config
