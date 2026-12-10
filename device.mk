@@ -420,12 +420,23 @@ PRODUCT_SOONG_NAMESPACES += \
 # Inherit the proprietary files
 $(call inherit-product, vendor/xiaomi/emerald/emerald-vendor.mk)
 
-# GApps (MindTheGapps cinnamonbun, vendor/gapps in the local manifest; user, 2026-10-14 and
-# 2026-10-15). Required: a build without them must fail instead of quietly shipping no Play services.
+# GApps (MindTheGapps cinnamonbun = Android 17 / SDK 37, vendor/gapps from the local manifest; user,
+# 2026-10-14 and 2026-10-15). Since B96 they are part of the ROM again, not a separate ZIP: GMS
+# (as the product APEX com.google.android.gmssystem), Play Store (Phonesky), GSF and the supporting
+# Google apps are built into /product and /system_ext. Nothing of them lands in /vendor, so the vendor
+# image built from the stock 305 blobs and its SELinux policy are untouched.
+# Required: a build without them must fail instead of quietly shipping no Play services - the guard is
+# in emerald-build/scripts/build.sh (PRODUCT_PACKAGES is only complete after the final product-config
+# pass, so it cannot be checked from here), deliberate vanilla builds pass WITHOUT_GAPPS=1.
 #
-# B91: switched off for the first vanilla test build (task B91, testers only, no GApps).
-# Restore this one line to get Play services back.
-#$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
+# Build status: the integration itself is not build-verified yet (B96 prepared it; the first build with
+# these lines is 2.25 - see reports/task-B96-prepare-lineage-2.25-integrated-build.md).
+#
+# B91 built 2.24/2.24.1 vanilla (this line commented out). That is not a private matter of the build:
+# Play Store and GMS ended up as ordinary /data apps, and Play crash-looped on
+# "SecurityException: You either need MANAGE_USERS or CREATE_USERS permission to: query users"
+# (phone logs 10.12 17:48-18:05: 9 data_app_crash + 2 system_server_crash, see B96 report).
+$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 
 # The vendor partition is the stock 305 file set, built from the blobs in vendor/xiaomi/emerald, except
 # for the paths the platform installs there itself (base_vendor, media_vendor, handheld_vendor: toybox
