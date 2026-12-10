@@ -93,15 +93,23 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6789:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6789
 
-# The health HAL is a module of the tree, not a file of ours: nothing in the product makefiles asks
-# for it, but the image needs one (else the battery and charging state are unknown). The AOSP example
-# HAL is what the stock 305 vendor ran; it reports the Xiaomi fuel gauge charge counter in mAh where
-# Android expects uAh (Settings showed 2 mAh) and the same maximum current on every charger, because
-# our fix was a prebuilt in prebuilts/health/. That prebuilt stays for patch-images.py (2.23 line); the
-# boot test decides whether 2.24 gets it back as a post-build patch or as PRODUCT_PACKAGES of
-# android.hardware.health-service.mediatek together with the ro.vendor.health.* options below.
+# The health HAL is the MediaTek one from hardware/mediatek (our fork, aidl/health): the tree builds
+# android.hardware.health-service.mediatek and a module nobody names in PRODUCT_PACKAGES is never
+# installed (task B85). Until 2.23 it was a prebuilt swapped into the stock vendor.img by patch-images.py,
+# which no longer applies to this line. The AOSP example HAL is not installed: it reports the Xiaomi fuel
+# gauge charge counter in mAh where Android expects uAh (Settings showed 2 mAh) and the same maximum
+# current on every charger (task B83). Both fixes are switched on by the ro.vendor.health.* properties
+# below.
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.example
+    android.hardware.health-service.mediatek
+
+# Options of the MediaTek health HAL, read at its start (hardware/mediatek/aidl/health/Health.cpp).
+# Before 2.24 patch-images.py appended them to the stock vendor build.prop; the vendor partition is
+# built from the blobs now, so they belong here. All three keys are absent from the stock 305 props.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.health.charge_counter_in_mah=true \
+    ro.vendor.health.usb_max_is_static=true \
+    ro.vendor.health.state_of_health_path=/sys/class/power_supply/bms/soh
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/init.recovery.mt6789.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6789.rc
@@ -414,7 +422,10 @@ $(call inherit-product, vendor/xiaomi/emerald/emerald-vendor.mk)
 
 # GApps (MindTheGapps cinnamonbun, vendor/gapps in the local manifest; user, 2026-10-14 and
 # 2026-10-15). Required: a build without them must fail instead of quietly shipping no Play services.
-$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
+#
+# B91: switched off for the first vanilla test build (task B91, testers only, no GApps).
+# Restore this one line to get Play services back.
+#$(call inherit-product, vendor/gapps/arm64/arm64-vendor.mk)
 
 # The vendor partition is the stock 305 file set, built from the blobs in vendor/xiaomi/emerald, except
 # for the paths the platform installs there itself (base_vendor, media_vendor, handheld_vendor: toybox
