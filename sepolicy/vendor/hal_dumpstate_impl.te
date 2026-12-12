@@ -1,0 +1,117 @@
+# B102: Xiaomi Dumpstate HAL (/vendor/bin/hw/android.hardware.dumpstate-service.xiaomi,
+# init-сервис vendor.dumpstate-xiaomi, AIDL android.hardware.dumpstate.IDumpstateDevice/default).
+#
+# До этой правки у бинаря не было своей метки: он попадал под родовое /vendor/bin/… →
+# vendor_file, init не мог вычислить домен и отказывался стартовать сервис:
+#   init: File …/android.hardware.dumpstate-service.xiaomi (labeled "u:object_r:vendor_file:s0")
+#         has incorrect label or no domain transition from u:r:init:s0
+# (B101, провисший bugreportz и ANR «Для разработчиков»). Сток 305 держит для этого бинаря
+# отдельный домен hal_dumpstate_impl (vendor_file_contexts:311, vendor_sepolicy.cil:5084-5087,
+# правила — vendor_sepolicy.cil:8218-8224,16310-16320,17359-17360 и odm_sepolicy.cil:1-12).
+# Здесь он воспроизведён на актуальной платформе (policy 202604, типы без _2025xx-суффиксов:
+# это compat-алиасы, в исходниках их писать нельзя).
+#
+# Платформа уже даёт домену всё, что нужно HAL-серверу dumpstate
+# (system/sepolicy/private/hal_dumpstate.te):
+#   hal_attribute_service(hal_dumpstate, hal_dumpstate_service) — add/find hal_dumpstate_service
+#     (строка service_contexts для AIDL-имени там же, plat service_contexts:60 — не трогаем);
+#   binder_call(hal_dumpstate_client, hal_dumpstate_server) — binder от dumpstate и обратно;
+#   binder_use(hal_dumpstate_server) — servicemanager call/transfer;
+#   set_prop(hal_dumpstate_server, hal_dumpstate_config_prop) — чтение
+#     persist.dumpstate.verbose_logging.enabled;
+#   get_prop(hal_dumpstate_server, dumpstate_last_id_prop);
+#   allow hal_dumpstate shell_data_file:file write;   (файл bugreport-*.zip)
+#   allow hal_dumpstate proc_interrupts:file r_file_perms;
+# и system/sepolicy/private/dumpstate.te:335 — dump_hal(hal_dumpstate):
+#   allow hal_dumpstate_server dumpstate:fifo_file write; allow … dumpstate:fd use;
+# Поэтому эти правила здесь не дублируются.
+
+type hal_dumpstate_impl, domain;
+type hal_dumpstate_impl_exec, exec_type, vendor_file_type, file_type;
+
+hal_server_domain(hal_dumpstate_impl, hal_dumpstate)
+init_daemon_domain(hal_dumpstate_impl)
+
+# --- Вендорские данные, которые HAL кладёт в dumpstate_board.txt --------------------------
+# Пути взяты из строк самого бинаря (`strings android.hardware.dumpstate-service.xiaomi`),
+# права — из стока 305 с поправкой на то, как эти пути размечены в нашей политике.
+#
+# /data/vendor/thermal/{thermal,last_thermal}.dump: в стоке 305 тип thermal_data_file,
+# у нас MTK-форк размечает каталог thermal_core_data_file
+# (device/mediatek/sepolicy_vndr/base/vendor/file_contexts:9; AVC B101: search name=thermal
+# tcontext=thermal_core_data_file).
+allow hal_dumpstate_impl thermal_core_data_file:dir { getattr search };
+allow hal_dumpstate_impl thermal_core_data_file:file { read getattr open };
+
+# /data/vendor/thh/LOG.ini → teei_data_file (сток 305 odm_sepolicy.cil:3-4;
+# у нас тот же тип: file_contexts:92). B101: search name=thh.
+allow hal_dumpstate_impl teei_data_file:dir search;
+allow hal_dumpstate_impl teei_data_file:file { read getattr open };
+
+# /data/vendor/mitee/{mitee,last_mitee}.log → mitee_data_file (сток 305
+# vendor_sepolicy.cil:17359-17360, у нас file_contexts:134). B101: search name=mitee.
+allow hal_dumpstate_impl mitee_data_file:dir { getattr search };
+allow hal_dumpstate_impl mitee_data_file:file { read getattr lock map open };
+
+# /data/vendor/camera/aftersalelog и …/camera_after_sale.tar: HAL пакует aftersale-логи
+# через `sh -c "/vendor/bin/tar …"`. Сток 305 даёт полные dir/file-права; здесь набор
+# сужен до чтения/создания/записи в самом каталоге (тип наш, B47, кроме dumpstate его
+# пишет только camerahalserver: rmdir/reparent не нужны).
+allow hal_dumpstate_impl camera_vendor_data_file:dir { getattr search write add_name };
+allow hal_dumpstate_impl camera_vendor_data_file:file {
+    read write create getattr setattr open append unlink
+};
+
+# Остальные вендорские источники отчёта лежат под /data/vendor БЕЗ собственных типов и
+# получают родовой vendor_data_file: /data/vendor/diag (minidump: last_kmsg, last_logcat,
+# last_tzlog, md_history), /data/vendor/log/tt_log, /data/vendor/sensor_log,
+# /data/vendor/sensors, /data/vendor/power/power_state.txt, /data/vendor/bsplog/charge/charge_logger.
+# Сток 305 заводит под /data/vendor/diag отдельный minidump_data_file и даёт этому домену
+# полные dir/file-права на vendor_data_file (vendor_sepolicy.cil:8220-8221). Тип
+# minidump_data_file в нашем дереве не объявлен, и создавать его с меткой на /data/vendor/diag
+# здесь нельзя: каталог наполняют не HAL, а vendor_init и hypsys_vendor
+# (hal_misys_vendor_default) через vendor_data_file — перенос метки отнял бы у них доступ,
+# а проверить это на телефоне до сборки невозможно. Поэтому — только чтение vendor_data_file,
+# без create/write/unlink/rename стока.
+allow hal_dumpstate_impl vendor_data_file:dir { getattr open read search };
+allow hal_dumpstate_impl vendor_data_file:file { getattr open read };
+
+# /proc/perflock_exception, /proc/perflock_records, /proc/vmkmsg — детальные дампы из строк
+# бинаря. Своих типов у этих узлов в нашей политике нет (genfs не размечен), поэтому цель —
+# родовой proc. Только чтение (сток 305 odm_sepolicy.cil:7: ioctl read getattr lock map open
+# watch watch_reads).
+allow hal_dumpstate_impl proc:file r_file_perms;
+
+# HAL запускает /vendor/bin/sh и toybox-апплеты tar/rm/chmod (симлинки → toybox_vendor,
+# метка platform file_contexts:439). execute_no_trans — чтобы шелл и tar остались в
+# hal_dumpstate_impl (сток 305 odm_sepolicy.cil:5-6).
+allow hal_dumpstate_impl vendor_shell_exec:file {
+    getattr open read execute execute_no_trans
+};
+allow hal_dumpstate_impl vendor_toolbox_exec:file {
+    getattr open read execute execute_no_trans
+};
+
+# IBlackboxImpl: бинарь линкует vendor.xiaomi.hardware.blackbox-V1-ndk.so и просит
+# dmesg за последние 100 с (строки «BlackBox Current/Last 100s Normal Boot Dmesg»).
+# B101 (AVC): denied { find } name=vendor.xiaomi.hardware.blackbox.IBlackboxImpl/default
+# tclass=service_manager — строки для этого AIDL-имени не было в наших service_contexts
+# (в стоке 305 есть, vendor_service_contexts:162, тот же тип hal_misys_vendor_service).
+# В стоковой политике find на этот сервис есть только у hal_misys_vendor_client (там домен
+# dumpstate, не HAL), поэтому в стоке вызов, судя по политике, деградировал молча. Здесь
+# разрешён точечно: find на один сервис + binder call к hypsys_vendor, который его отдаёт.
+allow hal_dumpstate_impl hal_misys_vendor_service:service_manager find;
+binder_call(hal_dumpstate_impl, hal_misys_vendor_default)
+
+# --- Что из стока 305 сознательно НЕ перенесено (см. отчёт B102) --------------------------
+# proc_pl_lk: в стоке read/open /proc/pl_lk, но в бинаре 305 строки «pl_lk» нет (0 вхождений
+#   в strings) — правило legacy, разрешение не добавляется.
+# vfat:dir/file: запись bugreport на внешний носитель; в стоке есть, у нас не добавляется —
+#   для исправления дефекта не требуется, а /mnt/media_rw на emerald нужен только с OTG/SD.
+# sysfs_batteryinfo, sysfs_battery_supply: пути /sys/class/power_supply в бинаре отсутствуют,
+#   типа sysfs_battery_supply в нашей политике нет; чтение батареи делает framework.
+# sysfs (/sys/class/xm_power/mca_event/trigger, /sys/kernel/pmic_pon_log/pon_log_full),
+#   debugfs (/sys/kernel/debug/ipc_logging/esoc-mdm/log): отдельных типов у этих узлов нет,
+#   сток 305 их этому домену тоже не разрешал (вызовы деградируют молча).
+# *_202504: compat-алиасы прошлого API (202504), в исходниках запрещены — используются
+#   актуальные имена (proc, device, dumpstate, vfat, vendor_data_file).

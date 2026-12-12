@@ -32,6 +32,10 @@ vendor.tms.tmsnfc_aidl.ITmsNfc/default                            u:object_r:tms
 # B37 (сток 305 vendor_service_contexts:164,175): сервисы уже регистрируются на телефоне,
 # но их имена не были размечены. add_service в hal_misys_vendor.te/hal_mitee.te уже есть.
 vendor.xiaomi.hardware.mtkblackbox.IMtkblackboxImpl/default        u:object_r:hal_misys_vendor_service:s0
+# B102: второе имя того же сервиса (сток 305 vendor_service_contexts:162) — его вызывает
+# Xiaomi Dumpstate HAL (libvendor.xiaomi.hardware.blackbox-V1-ndk, IBlackboxImpl для dmesg
+# за 100 с). Без строки AIDL-имя не размечено, и HAL получает find-denied (AVC B101).
+vendor.xiaomi.hardware.blackbox.IBlackboxImpl/default              u:object_r:hal_misys_vendor_service:s0
 vendor.xiaomi.hardware.misauth.IMiSharedAuth/default               u:object_r:hal_mrm_service:s0
 
 # --- B55 (B54 AVC service_manager find, untrusted_app_34). На телефоне зарегистрированы

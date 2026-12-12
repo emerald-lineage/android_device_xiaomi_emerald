@@ -111,6 +111,27 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.vendor.health.usb_max_is_static=true \
     ro.vendor.health.state_of_health_path=/sys/class/power_supply/bms/soh
 
+# LineageOS charging control (Settings > Battery > Charging control) needs its own HAL: the
+# framework publishes the `lineagehealth` service only for the declared
+# vendor.lineage.health.IChargingControl/default. The module is the LineageOS one from
+# hardware/lineage/interfaces (health/aidl/default); the charge switch of this charger is configured
+# in BoardConfig.mk (battery/input_suspend, toggle mode). Until 2.23 patch-images.py copied the
+# prebuilt into the stock vendor.img, which no longer applies to a vendor image built from the blobs
+# (task B103). The VINTF fragment and the init file are properties of the module; the SELinux domain,
+# its service_contexts and the exec label are already in the vendor policy.
+PRODUCT_PACKAGES += \
+    vendor.lineage.health-service.default
+
+# Xiaomi drop recorder: citsensorservice keeps the wake-up sensor collide_detect at its maximum rate
+# (100 Hz, 10 ms) all the time and records falls to /mnt/vendor/persist/sensors for after-sales
+# diagnostics. It reads this property with property_get_bool at start and does not create the sensor
+# when it is true (object code of the blob: the branch around the collide_detect type 33171115).
+# Until 2.23 patch-images.py appended the line to the stock vendor build.prop; the vendor image is
+# built from the blobs now, so it belongs here (task B103). Touch rejection (fts_ts/touchfeature),
+# pickup/tilt and the other sensors are not affected: the switch gates this one sensor only.
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.vendor.debug.collision.disable=true
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/init.recovery.mt6789.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6789.rc
 

@@ -82,8 +82,9 @@ TARGET_SCREEN_DENSITY := 480
 # partition we ship today keeps Vulkan through its own build.prop (device.mk, RenderEngine note).
 TARGET_USES_VULKAN := true
 
-# Health: LineageOS charging control switches the charger input off and on (no bypass). The
-# service ships prebuilt in vendor.img (prebuilts/lineage-health); these are its build flags.
+# Health: LineageOS charging control switches the charger input off and on (no bypass). The build
+# flags below are for hardware/lineage/interfaces/health/aidl/default, which device.mk now installs
+# (task B103); prebuilts/lineage-health stays only for the 2.23 line of patch-images.py.
 $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/input_suspend)
 $(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
 $(call soong_config_set,lineage_health,charging_control_charging_disabled,1)

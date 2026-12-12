@@ -15,6 +15,13 @@
 # `…/android.hardware.bluetooth-service.mediatek` (точка вместо дефиса) — совпадал только
 # finder-service. Здесь правильный путь.
 
+# --- B102: Xiaomi Dumpstate HAL. Без своей строки бинарь получает родовой vendor_file, init
+# не находит перехода в домен и сервис не стартует (B101: «incorrect label or no domain
+# transition»). Метка и домен — как в стоке 305 (vendor_file_contexts:311,
+# hal_dumpstate_impl.te рядом). Строки для этого пути нет ни в платформенной политике, ни в
+# device/mediatek/sepolicy_vndr — конфликта «same specifications» не будет.
+/(vendor|system/vendor)/bin/hw/android\.hardware\.dumpstate-service\.xiaomi    u:object_r:hal_dumpstate_impl_exec:s0
+
 # --- HAL/сервисы стока: домен есть в политике MediaTek, шаблона не было
 # nfc-service-tms строки здесь больше нет: после мержа апстрима (11.12) тот же путь с той же
 # меткой hal_nfc_default_exec размечен в device/mediatek/sepolicy_vndr/base/vendor/file_contexts:1029,
