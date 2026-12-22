@@ -18,3 +18,9 @@ allow mtk_hal_camera persist_data_file:lnk_file r_file_perms;
 #    Тип camera_vendor_data_file объявлен в file.te, метка — в file_contexts.
 allow mtk_hal_camera camera_vendor_data_file:dir create_dir_perms;
 allow mtk_hal_camera camera_vendor_data_file:file create_file_perms;
+
+# --- B118 (issue #1): StrobeDrvFlashlight читает /sys/class/power_supply/battery/voltage_now
+# (getBattVol → компенсация вспышки по vbat). Каталог battery размечен sysfs_power_supply
+# (genfs_contexts), сам файл — sysfs_batteryinfo (строка в genfs_contexts). r_file_perms
+# на sysfs_batteryinfo у mtk_hal_camera уже есть (MTK-политика); не хватало search на каталоге.
+allow mtk_hal_camera sysfs_power_supply:dir search;

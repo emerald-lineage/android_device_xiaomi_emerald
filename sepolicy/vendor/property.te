@@ -28,3 +28,7 @@ typeattribute vendor_mtkcam_prop mtk_core_property_type;
 # --- B47 P0: панель (сток 305 vendor_property_contexts:1069, vendor_public_prop).
 # vendor.panel.vendor=23, vendor.panel.display=12, vendor.panel.touch_vendor=3.
 vendor_public_prop(vendor_panel_info_prop)
+
+# --- B117 (issue #1): vendor.debug.sf.dynamic_duration.* (сток 305: vendor-тип, не
+# platform system_mtk_debug_sf_prop; vendor_init пишет из /vendor/build.prop).
+vendor_restricted_prop(vendor_mtk_debug_sf_duration_prop)

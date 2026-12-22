@@ -85,3 +85,17 @@ genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/wakeup           
 # размечен целиком, вместе с wakeup24. Правило system_suspend на sysfs_wakeup платформенное
 # (dir/file/lnk_file чтение) — добавлена только метка, allow не нужен.
 genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/wakeup                  u:object_r:sysfs_wakeup:s0
+
+# --- B118 (issue #1): mtk_hal_camera → /sys/class/power_supply/battery/voltage_now
+# (StrobeDrvFlashlight: getBattVol). Каталог battery — sysfs_power_supply, сам узел метим
+# существующим sysfs_batteryinfo: у mtk_hal_camera на него стоковое правило r_file_perms.
+genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/power_supply/battery/voltage_now u:object_r:sysfs_batteryinfo:s0
+
+# --- B119 (issue #1): wakeup-каталоги, которых не хватало system_suspend (AVC на чтении
+# name/active_count/... дочерних файлов). Платформенный /power/suspend_stats уже размечен
+# целиком; отказы были на /sys/devices/.../wakeupNN. Сток 305 genfscon (CIL:85959,85976):
+# spi3.0/wakeup (wakeup141) и 5-0062/tcpc/type_c_port0/wakeup15 (наши 72 AVC 22.12), плюс
+# bms/wakeup18 из стокового набора. r_dir_file(system_suspend, sysfs_wakeup) уже есть.
+genfscon sysfs /devices/platform/soc/11013000.spi3/spi_master/spi3/spi3.0/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/tcpc/type_c_port0/wakeup15 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-0055/power_supply/bms/wakeup18 u:object_r:sysfs_wakeup:s0

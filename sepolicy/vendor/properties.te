@@ -56,3 +56,9 @@ get_prop(hal_fingerprint_default, vendor_panel_info_prop)
 # B46: AVC vendor_init -> vendor_touchfeature_prop set 1×. Правило только на set,
 # читатели уже перечислены выше.
 set_prop(vendor_init, vendor_touchfeature_prop)
+
+# --- B117 (issue #1): vendor.debug.sf.dynamic_duration.* (property_contexts; новый
+# vendor-тип в property.te). Сток 305 CIL: vendor_init set, surfaceflinger/mediaserver read.
+set_prop(vendor_init, vendor_mtk_debug_sf_duration_prop)
+get_prop(surfaceflinger, vendor_mtk_debug_sf_duration_prop)
+get_prop(mediaserver, vendor_mtk_debug_sf_duration_prop)

@@ -106,3 +106,22 @@ ro.vendor.oem.wifimac                  u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.oem.btmac                    u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.ril.factory_id               u:object_r:vendor_initprop_bin_prop:s0
 ro.vendor.oem.ctacode                  u:object_r:vendor_initprop_bin_prop:s0
+
+# --- B117 (issue #1, отчёт sweetinmortal): свойства, которые не выставлялись под Enforcing.
+# vendor.debug.sf.dynamic_duration.* — сток 305 vendor_property_contexts:211 (свой vendor-тип);
+# без своей метки платформенный префикс vendor.debug.sf. даёт system_mtk_debug_sf_prop,
+# который vendor_init выставить не может. Правила — properties.te.
+vendor.debug.sf.dynamic_duration.      u:object_r:vendor_mtk_debug_sf_duration_prop:s0
+# persist.vendor.fpc.* — сток 305 vendor_property_contexts:1458; hal_fingerprint_default пишет
+# persist.vendor.fpc.two_rubber_cali. Тип существующий, set_prop уже есть (hal_fingerprint_default.te).
+persist.vendor.fpc.                    u:object_r:vendor_fp_prop:s0
+# vendor.boostfwk.frame.decision / .sbb.touch.duration — пишет mtk_hal_power; в стоке 305
+# отдельные типы семейства boostfwk (vendor_property_contexts:594,596), в публичной
+# MTK-политике их нет → метим существующим vendor_mtk_boostfwk_prop (set_prop у
+# mtk_hal_power уже есть в b65_enforcing_gaps.te, как для scroll.duration.h/.v выше).
+vendor.boostfwk.frame.decision         u:object_r:vendor_mtk_boostfwk_prop:s0
+vendor.boostfwk.sbb.touch.duration     u:object_r:vendor_mtk_boostfwk_prop:s0
+
+# --- B118 (issue #1): ro.boot.camera.* — сток 305 vendor_property_contexts:940;
+# mtk_hal_camera читает ro.boot.camera.config, get_prop на vendor_mtkcam_prop уже есть.
+ro.boot.camera.                        u:object_r:vendor_mtkcam_prop:s0
