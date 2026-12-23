@@ -132,6 +132,15 @@ PRODUCT_PACKAGES += \
 PRODUCT_VENDOR_PROPERTIES += \
     persist.vendor.debug.collision.disable=true
 
+# Dolby DAP (task B125, B11): the stock HAL latches bypass on an "extremely small" pregain at boot
+# (see the comment in patch-images.py); the property defaults to 1, 0 turns the latch off. Until 2.24
+# the line was appended by patch-images.py to the stock vendor build.prop, and after the vendor image
+# became built from the blobs (2.24+) it was missing (root getprop on 2.27: empty). It belongs here
+# next to the other vendor properties. To check on the phone: the property must be 0 under
+# `adb root getprop` and logcat AHAL_DlbEffectBase must not latch the bypass (B11, B125).
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.vendor.dolby.dap_bypassed_on_tiny_volume=0
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/recovery/root/init.recovery.mt6789.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6789.rc
 
