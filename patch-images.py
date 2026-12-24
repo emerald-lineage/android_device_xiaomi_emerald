@@ -265,6 +265,16 @@ PATCHES = {
         ("file", "/lib/modules/soc_temp_lvts.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/soc_temp_lvts.ko",
          "acb689596ea729af692a168dd87536327be444fb6a11eea793ab5e39945c0cc7"),
+        # Display stack P2 (B130): display core and panels in vendor_ramdisk are built from
+        # tanzanite sources with tanzanite ABI, so mtk_disp_sec must be ours (its import of
+        # mtk_fb_get_sec_id changed CRC); backlight_cooling is the same source build.
+        # Sources, build and checks: device/xiaomi/emerald-kernel/modules/display_stack.
+        ("file", "/lib/modules/backlight_cooling.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/backlight_cooling.ko",
+         "6bc2bfb28ce3ffcb237fc08ff2197f6879877c9cd72c8d9fa1a5e363faa07cb6"),
+        ("file", "/lib/modules/mtk_disp_sec.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_disp_sec.ko",
+         "f76ec061cf0cf12cb4247d930297858c5617aae5edbe50d1b061595dbb06a4dc"),
     ]),
 }
 
