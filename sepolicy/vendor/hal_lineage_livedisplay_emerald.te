@@ -1,0 +1,19 @@
+# vendor.lineage.livedisplay-service.emerald: colour profiles (Standard/Natural/Dynamic),
+# picture adjustment (hue, saturation, intensity, contrast), RGB calibration and reading mode
+# over the MediaTek PQ HAL (see livedisplay/service.cpp). Until 2.23 the prebuilt, its rc, the
+# VINTF fragment and these rules were written into the stock vendor image by patch-images.py;
+# since the vendor image is built from the blobs, the module is in PRODUCT_PACKAGES (device.mk)
+# and the rules live here. hal_lineage_livedisplay attributes and service types are in the
+# LineageOS system_ext policy (device/lineage/sepolicy/common), hal_mtk_pq_client is declared
+# in device/mediatek/sepolicy_vndr (base/public/attributes, rules base/vendor/hal_mtk_pq.te).
+type hal_lineage_livedisplay_emerald, domain;
+hal_server_domain(hal_lineage_livedisplay_emerald, hal_lineage_livedisplay)
+
+type hal_lineage_livedisplay_emerald_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(hal_lineage_livedisplay_emerald)
+
+binder_call(hal_lineage_livedisplay_emerald, servicemanager)
+typeattribute hal_lineage_livedisplay_emerald hal_mtk_pq_client;
+
+# persist.vendor.livedisplay.mode (the display mode is kept by the service, not the framework)
+set_prop(hal_lineage_livedisplay_emerald, vendor_livedisplay_prop)

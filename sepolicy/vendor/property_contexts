@@ -125,3 +125,6 @@ vendor.boostfwk.sbb.touch.duration     u:object_r:vendor_mtk_boostfwk_prop:s0
 # --- B118 (issue #1): ro.boot.camera.* — сток 305 vendor_property_contexts:940;
 # mtk_hal_camera читает ro.boot.camera.config, get_prop на vendor_mtkcam_prop уже есть.
 ro.boot.camera.                        u:object_r:vendor_mtkcam_prop:s0
+
+# --- LiveDisplay HAL: display mode persisted by vendor.lineage.livedisplay-service.emerald.
+persist.vendor.livedisplay.mode u:object_r:vendor_livedisplay_prop:s0 exact int

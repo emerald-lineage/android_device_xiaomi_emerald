@@ -1,3 +1,3 @@
 # sha256 of the images patch-images.py makes from the stock ones in images.sha256
 82762a69f8f59cf39528ec7d585aff1eebc84a99e092f4889b892d0428bf84b1  vendor.patched.img
-420fc852a8f14046be594df95062093c658d78cd956a5a02c62b8393c3ced1bf  vendor_dlkm.patched.img
+f7da7137d599c5682db4dba5db52d2d3f86bca8549c3d79610b79c04b4ad38b5  vendor_dlkm.patched.img

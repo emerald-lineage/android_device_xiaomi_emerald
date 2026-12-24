@@ -275,6 +275,11 @@ PATCHES = {
         ("file", "/lib/modules/mtk_disp_sec.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_disp_sec.ko",
          "f76ec061cf0cf12cb4247d930297858c5617aae5edbe50d1b061595dbb06a4dc"),
+        # thermal_interface from the tanzanite 6.12 source (emerald 305 stock logged missing
+        # thermal zones every 3 s/10 s); source and ABI check: modules/thermal_interface.
+        ("file", "/lib/modules/thermal_interface.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/thermal_interface.ko",
+         "083a789f85cd4fd8c8ca33ea21b3fba27c7c31eddd890a7c8a21d920c803e4e1"),
     ]),
 }
 

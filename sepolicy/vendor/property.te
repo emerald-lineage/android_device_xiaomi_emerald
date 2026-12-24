@@ -32,3 +32,8 @@ vendor_public_prop(vendor_panel_info_prop)
 # --- B117 (issue #1): vendor.debug.sf.dynamic_duration.* (сток 305: vendor-тип, не
 # platform system_mtk_debug_sf_prop; vendor_init пишет из /vendor/build.prop).
 vendor_restricted_prop(vendor_mtk_debug_sf_duration_prop)
+
+# --- LiveDisplay HAL (device/xiaomi/emerald/livedisplay, restored for the vendor-v2 line):
+# persist.vendor.livedisplay.mode, written and read only by the vendor service (patch-images.py
+# defined it as a vendor internal property).
+vendor_internal_prop(vendor_livedisplay_prop)

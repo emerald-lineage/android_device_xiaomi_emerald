@@ -122,6 +122,16 @@ PRODUCT_VENDOR_PROPERTIES += \
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
+# LiveDisplay (Settings > Display > Colors: Standard/Natural/Dynamic, picture adjustment,
+# RGB calibration, reading mode) over the MediaTek PQ HAL, from livedisplay/service.cpp. Until
+# 2.23 patch-images.py wrote the prebuilt, its rc and the VINTF fragment into the stock vendor
+# image; since the vendor image is built from the blobs the module itself must be named here,
+# otherwise no vendor.lineage.livedisplay.* service is declared and the Colors setting is
+# hidden (found on 2.27). The rc and the VINTF fragment are properties of the module; the
+# SELinux domain is sepolicy/vendor/hal_lineage_livedisplay_emerald.te.
+PRODUCT_PACKAGES += \
+    vendor.lineage.livedisplay-service.emerald
+
 # Xiaomi drop recorder: citsensorservice keeps the wake-up sensor collide_detect at its maximum rate
 # (100 Hz, 10 ms) all the time and records falls to /mnt/vendor/persist/sensors for after-sales
 # diagnostics. It reads this property with property_get_bool at start and does not create the sensor
