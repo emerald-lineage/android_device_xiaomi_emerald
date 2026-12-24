@@ -280,6 +280,12 @@ PATCHES = {
         ("file", "/lib/modules/thermal_interface.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/thermal_interface.ko",
          "083a789f85cd4fd8c8ca33ea21b3fba27c7c31eddd890a7c8a21d920c803e4e1"),
+        # Touch FT3683G from the emerald510 (5.10) source, adapted to 6.12 and the stock 305
+        # xiaomi_touch ABI (B133): tanzanite's driver lacked fts_gesture_switch and did not
+        # enable FOD. Source, build and checks: modules/touch/FT3683G.
+        ("file", "/lib/modules/ft3683g.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ft3683g.ko",
+         "b85f640e1b7efc8466ea650bda7b11eac5789b79986c684bcd820015cf6c208b"),
     ]),
 }
 
