@@ -377,6 +377,22 @@ PATCHES = {
         ("file", "/lib/modules/switch_class.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/switch_class.ko",
          "a695b55ff3f86663b6c2ffe492e526b87406f8638caba55f083180bfa9152b9c"),
+        # B05 (25.12): PMIC/regulators/thermal-sensors wave — 3 modules rebuilt from the
+        # tanzanite 6.12 sources, adapted to stock 305 imports/kCFI/CRC (the other 9 modules:
+        # extdev_io_class, leds-mtk, mt6358-regulator, mt6375-adc, mt6375-auxadc,
+        # mt6577_auxadc, mtk-dvfsrc-regulator, mtk-pmic-keys, regulator-vibrator are in
+        # vendor_ramdisk, packed by the build). Sources, build and checks: modules/b05.
+        # All 12 verified against stock (imports, kCFI real diffs 0, exports CRCs patched
+        # to stock, depends equal).
+        ("file", "/lib/modules/pmic_temp.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/pmic_temp.ko",
+         "024340d099dd0c31bedab7511f78977c8601afb84dee739dff2914aed7a5561d"),
+        ("file", "/lib/modules/thermal-generic-adc.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/thermal-generic-adc.ko",
+         "4eeaa418dc81114df2df0510aa0647046f9c10df7ed14db22c5646b7dcfbc2c0"),
+        ("file", "/lib/modules/thermal_trace.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/thermal_trace.ko",
+         "ebf03c818645f4cea7a819ffc58cc4c6525b0d6f3ae7077a219af9795e29ff03"),
     ]),
 }
 
