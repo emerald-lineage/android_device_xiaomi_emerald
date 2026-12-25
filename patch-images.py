@@ -441,6 +441,16 @@ PATCHES = {
         ("file", "/lib/modules/musb_boost.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/musb_boost.ko",
          "1781a29bd30e5a6c0680bcd36e872a7d7acd85e4a0ea7ebd9c4a39c7200b6c93"),
+        # B09 (25.12): IOMMU/TCPC/USB wave — iommu_gz in vendor_dlkm; the other 11
+        # (iommu_debug, pd_dbg_info, phy-generic, rt_pd_manager, rt-regmap, tcpc_ba41a,
+        # tcpc_class, tcpci_late_sync, tcpc_nu6601, tcpc_sc660x, usb_meta) are in
+        # vendor_ramdisk, packed by the build. Sources, build and checks: modules/b09.
+        # All 12 modules verified OK (imports, kCFI real diffs 0, exports CRCs patched
+        # to stock, depends equal); tcpc_class/ba41a/sc660x carry the stock
+        # tcpci_pd_reset/rt1711_pd_reset backport (main_chg imports tcpci_pd_reset).
+        ("file", "/lib/modules/iommu_gz.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/iommu_gz.ko",
+         "fa04dc0e9f7aec949fea41e9b71f0596c080c0d98c2c66e4e36524994b41ec3f"),
     ]),
 }
 
