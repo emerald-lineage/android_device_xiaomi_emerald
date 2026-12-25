@@ -451,6 +451,23 @@ PATCHES = {
         ("file", "/lib/modules/iommu_gz.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/iommu_gz.ko",
          "fa04dc0e9f7aec949fea41e9b71f0596c080c0d98c2c66e4e36524994b41ec3f"),
+        # B10 (25.12): connectivity/IOMMU/interconnect wave — 4 modules in vendor_dlkm;
+        # the other 8 (iommu_secure, mmqos-common, mmqos-mt6789, mmqos_wrapper, mtk-emi,
+        # mtk-icc-core, mtk_iommu, mtk_iommu_util) are in vendor_ramdisk, packed by the
+        # build. Sources, build and checks: modules/b10. All 12 verified OK (imports,
+        # kCFI real diffs 0, exports CRCs patched to stock, depends equal).
+        ("file", "/lib/modules/bt_drv_connac1x.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/bt_drv_connac1x.ko",
+         "a5feff69ebbb60211831c705c8eb686e1fcfb9e5b5a0ee42ab7c1bfbc9cbe770"),
+        ("file", "/lib/modules/connadp.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/connadp.ko",
+         "79f2fd2f95339a95ebfdbdb6c12190108bc48de868cf63133216f564a36de5a7"),
+        ("file", "/lib/modules/connfem.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/connfem.ko",
+         "fe7fbc2c1fe3035968616ac231f2581c404a4006ccae21a36e897e2eb2547860"),
+        ("file", "/lib/modules/iommu_test.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/iommu_test.ko",
+         "8e453814f05d6d89da0b54a65f379ac67f4515378cb53aeb54713f38b10fb2c6"),
     ]),
 }
 
