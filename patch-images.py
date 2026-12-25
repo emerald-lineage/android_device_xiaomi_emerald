@@ -566,6 +566,44 @@ PATCHES = {
         ("file", "/lib/modules/mtk_tinysys_ipi.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_tinysys_ipi.ko",
          "c5034f005a4f2a2998fc22a125b0dc985c58ff0aca10c55854a126b227528c06"),
+        # B03 (25.12): mtk-misc wave (ccci/ccmni/clkbuf/cpudvfs/cpuqos/elliptic/
+        # extcon) — 10 modules in vendor_dlkm; clkbuf and extcon-mtk-usb are in
+        # vendor_ramdisk, packed by the build.
+        # Sources, build and checks: modules/b03. 10 OK; ccci_util_lib and ccci_md_all
+        # are RISK only by depends metadata (order mrdump,aee_aed vs aee_aed,mrdump;
+        # names device-apc-common/mediatek_drm_v1 vs stock build-graph names
+        # device-apc-common-legacy/mediatek-drm). ccci_md_all swtp-gpio/proc/input
+        # patch ported from stock 305: imports 216/216, kCFI real-diff 0, exports 49/49.
+        ("file", "/lib/modules/ccci_ccif.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_ccif.ko",
+         "76b4f1afd7d968ecc9bab623b711817289ddd5943418307e945fd75f29f7b4b4"),
+        ("file", "/lib/modules/ccci_dpmaif.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_dpmaif.ko",
+         "5c1c7140ef5208bbb6a13fdf5088e58a40d271a26b6359685af8cea464b40ce5"),
+        ("file", "/lib/modules/ccci_fsm_scp.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_fsm_scp.ko",
+         "f35a489f0cc99c92e4f82d481267893ba3df121bd4510bb49a831148b70053cd"),
+        ("file", "/lib/modules/ccci_md_all.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_md_all.ko",
+         "668461f3a22675060e97e7d83647f21cb418232c8e0908af5f67b538da410597"),
+        ("file", "/lib/modules/ccci_util_lib.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_util_lib.ko",
+         "04d5da1c8748e646a6178f96794f9ccc75f44c920df3dca1ea93d8f1ca02f804"),
+        ("file", "/lib/modules/ccidvfs.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccidvfs.ko",
+         "ddbc37967d5e1950c7d906472ad22350a90944fc26684da22ce25969e16758a1"),
+        ("file", "/lib/modules/ccmni.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccmni.ko",
+         "bfedf49837f3bb71ca2c0c3d971cdd78aa3578cf21b4549b13e783fea3c308ce"),
+        ("file", "/lib/modules/cpudvfs.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/cpudvfs.ko",
+         "d3ff5e15c32068f2173eb00424502ad66f2bf737f7df550eaf54cddd1fd06722"),
+        ("file", "/lib/modules/cpuqos_v3.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/cpuqos_v3.ko",
+         "10185a0031e93b2fc4022606efa50e87c8e51a3bc573ef89977ad8014ac96934"),
+        ("file", "/lib/modules/elliptic-ultrasound.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/elliptic-ultrasound.ko",
+         "294135d06a0ca6cc05f508cbb9a8336775c304f7dfc9807cbac89d8b52b714d2"),
     ]),
 }
 
