@@ -526,6 +526,23 @@ PATCHES = {
         ("file", "/lib/modules/imgsensor_isp6s.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/imgsensor_isp6s.ko",
          "7de37832a52c87f79e7fca36969d7d3fd1f462d2170ec188d0ed9a65cab55fc5"),
+        # B01 (25.12): platform-mtk wave — 3 modules in vendor_dlkm (mtk-mbox is also
+        # in vendor_ramdisk, as on stock); the other 10
+        # (mt6789_dcm, mtk-cmdq-drv-ext, mtk_dcm, mtk-dvfsrc, mtk-mbox, mtk-mmdvfs,
+        # mtk-scpsys, mtk-scpsys-bringup, mtk-scpsys-mt6789, mtk-socinfo) are in
+        # vendor_ramdisk, packed by the build.
+        # Sources, build and checks: modules/b01. 11 OK, mtk-cmdq-drv-ext RISK
+        # only by depends name (stock build graph says device-apc-common-legacy;
+        # the actual module in the image is device-apc-common).
+        ("file", "/lib/modules/mtk-dvfsrc-start.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk-dvfsrc-start.ko",
+         "98606e3b5b8e21ac086d45eb8c8d35033d8f5da528f64b33f8117a6c6daab3fd"),
+        ("file", "/lib/modules/mtk-mbox.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk-mbox.ko",
+         "84c790bc53fdb6087aca0b4197d77138f1537266553a3b4cd07964b03e43cbbd"),
+        ("file", "/lib/modules/mtk-pm-domain-disable-unused.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk-pm-domain-disable-unused.ko",
+         "d8a2e2578e418b8c6f8e40e7cb9156315b05f6e5bfd1a3074b00fb593c30cf38"),
     ]),
 }
 
