@@ -403,6 +403,16 @@ PATCHES = {
         ("file", "/lib/modules/clk-disable-unused.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/clk-disable-unused.ko",
          "df273a10901d10345a98e1173f517f07e656a4d64cb7900621f300e347805e8d"),
+        # B07 (25.12): clock/mmc wave — fhctl rebuilt from the tanzanite 6.12 source
+        # (the other 11 modules: clk-mt6789-cam, clk-mt6789-i2c, clk-mt6789-img,
+        # clk-mt6789-impen, clk-mt6789-mfgcfg, clk-mt6789-mmsys, clk-mt6789-vcodec,
+        # cqhci, mtk-mmc, mtk-mmc-dbg, pd-chk-mt6789 are in vendor_ramdisk, packed by
+        # the build). Sources, build and checks: modules/b07. 11 modules verified OK;
+        # fhctl RISK only in modinfo depends (mcupm vs stale mcupm_v3 in stock) and 4
+        # extra local functions — imports, CRC and kCFI real diffs are equal.
+        ("file", "/lib/modules/fhctl.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/fhctl.ko",
+         "c8a231b56e9f882b247da3122b6d3834c55fe5f55d1c05913b1bb0cce70e697c"),
     ]),
 }
 
