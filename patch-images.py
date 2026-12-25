@@ -507,6 +507,25 @@ PATCHES = {
         ("file", "/lib/modules/wmt_drv.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/wmt_drv.ko",
          "49698996ace61f8b86d89c12136ea6a198c998822bd828653198294bd09c94b3"),
+        # B12 (25.12): camera/platform-mtk/display wave — 5 modules in vendor_dlkm;
+        # the other 7 (cmdq_helper_inf, cmdq-platform-mt6789, device-apc-common,
+        # device-apc-mt6789, drm_dma_helper, mtk-mml, mtk_sync) are in vendor_ramdisk,
+        # packed by the build. Sources, build and checks: modules/b12. All 12 verified OK.
+        ("file", "/lib/modules/camera_mem.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/camera_mem.ko",
+         "004d75dfeeb4d607fb3f741a36cd16819437076e66c25693cd80f90b6eaa9461"),
+        ("file", "/lib/modules/camera_rsc_isp6s.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/camera_rsc_isp6s.ko",
+         "2faebe6e5565f305c856c6fa96118ad3a7a77c79f3ca4e5a4cbf37fe69d884a3"),
+        ("file", "/lib/modules/cmdq-sec-drv.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/cmdq-sec-drv.ko",
+         "f8a87d9b48c7c5d68fa8f8a03846dad94b4b8e240bbd76a396fc694c418bf09b"),
+        ("file", "/lib/modules/devmpu.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/devmpu.ko",
+         "194a08898e5143c0a2fa266da395919eac9239960142c1194febaff323850247"),
+        ("file", "/lib/modules/imgsensor_isp6s.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/imgsensor_isp6s.ko",
+         "b7108431f4535b73b42074ef00d324a73ae2d2d5fe8e6dc38b5d0682a5b8abcc"),
     ]),
 }
 
