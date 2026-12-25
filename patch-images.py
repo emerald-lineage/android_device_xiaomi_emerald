@@ -393,6 +393,16 @@ PATCHES = {
         ("file", "/lib/modules/thermal_trace.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/thermal_trace.ko",
          "ebf03c818645f4cea7a819ffc58cc4c6525b0d6f3ae7077a219af9795e29ff03"),
+        # B06 (25.12): clock/pwrap/pmic wave — clk-disable-unused rebuilt from the tanzanite
+        # 6.12 source (the other 11 modules: clk-bringup, clk-chk-mt6789, clk-common,
+        # clk-dbg-mt6789, clk-fmeter-mt6789, clk-mt6789, clk-mt6789-bus, mtk-pmic-wrap,
+        # pmic_lbat_service, pmic_lvsys_notify, rt5133-regulator are in vendor_ramdisk,
+        # packed by the build). Sources, build and checks: modules/b06. All 12 verified
+        # against stock (imports, kCFI real diffs 0, exports CRCs patched to stock,
+        # depends equal).
+        ("file", "/lib/modules/clk-disable-unused.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/clk-disable-unused.ko",
+         "df273a10901d10345a98e1173f517f07e656a4d64cb7900621f300e347805e8d"),
     ]),
 }
 
