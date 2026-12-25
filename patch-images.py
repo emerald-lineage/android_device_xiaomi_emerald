@@ -344,6 +344,39 @@ PATCHES = {
         ("file", "/lib/modules/snd-soc-mt6789-afe.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/snd-soc-mt6789-afe.ko",
          "7be6afcea41fe408459f0a2fceb1c89a7efed8955134c8e0cce11b4950f8fdfe"),
+        # B04 (25.12): thermal-sensors/audio wave — 8 modules rebuilt from the tanzanite
+        # 6.12 sources, adapted to stock 305 imports/kCFI/CRC (kfifo_buf,
+        # industrialio-triggered-buffer, mt635x-auxadc are in vendor_ramdisk and
+        # switch_class in both; packed by the build). Sources, patches, build and checks:
+        # modules/b04. All 12 verified against stock (imports, kCFI real diffs 0, exports
+        # CRCs patched to stock, depends equal).
+        ("file", "/lib/modules/board_temp.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/board_temp.ko",
+         "2658e34f724bfae5fa6fb8fac37cd958b9226b8f984c4c91cdd10627d2ac2eac"),
+        ("file", "/lib/modules/ccci_auxadc.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ccci_auxadc.ko",
+         "bedc1ac000394e68df5ee4c2c761e896395850447f28a934b5f9552928fc30eb"),
+        ("file", "/lib/modules/md_cooling_all.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/md_cooling_all.ko",
+         "72a152cc57368ac5ca1b2755d63bcf7de1e99edd727455e796ec9b43036389e2"),
+        ("file", "/lib/modules/mi_thermal_message.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mi_thermal_message.ko",
+         "8ffb8cb95cce9d310ff81142e38539cf80a010ddf98752545989523e5de41f9f"),
+        ("file", "/lib/modules/snd-soc-mtk-common.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/snd-soc-mtk-common.ko",
+         "fdedce32a85117c4389681c0a0bf41e969ca76afbf14848e349111842563e718"),
+        ("file", "/lib/modules/snd-soc-mtk-scp-ultra.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/snd-soc-mtk-scp-ultra.ko",
+         "f18f49680fa35a3f9f0eec7132d1d3dddfca4c8516237cb329ee9e401a8fefed"),
+        ("file", "/lib/modules/snd-soc-rt5512.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/snd-soc-rt5512.ko",
+         "ec021260e8e1bfaded3855e854a3ae014d7bff2dfa3e7d184c53122d0b60efd8"),
+        ("file", "/lib/modules/snd-soc-tfa98xx.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/snd-soc-tfa98xx.ko",
+         "a4d02e7b949ce9c39b26676968a9b12228f23400fdd4f877414d44573fc46156"),
+        ("file", "/lib/modules/switch_class.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/switch_class.ko",
+         "a695b55ff3f86663b6c2ffe492e526b87406f8638caba55f083180bfa9152b9c"),
     ]),
 }
 
