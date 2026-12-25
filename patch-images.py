@@ -286,6 +286,26 @@ PATCHES = {
         ("file", "/lib/modules/ft3683g.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/ft3683g.ko",
          "b85f640e1b7efc8466ea650bda7b11eac5789b79986c684bcd820015cf6c208b"),
+        # B02 (25.12): audio_ipi, mt6358-accdet, ts_scp_common, tui-common and xiaomi
+        # rebuilt from the tanzanite 6.12 sources. xiaomi must use the stock 305
+        # xiaomi_touch.h ABI (Touch_Mode_NUM=42, same as ft3683g above), otherwise the
+        # touch_mode/setModeValue offsets break FOD. Sources, build and checks:
+        # modules/b02_rest. (clk-mt6789-audiosys is in vendor_ramdisk, packed by the build.)
+        ("file", "/lib/modules/audio_ipi.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/audio_ipi.ko",
+         "de27503943190f4564712e987bb0a50c2ef8749cb94bb18218c5990adf094bb2"),
+        ("file", "/lib/modules/mt6358-accdet.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mt6358-accdet.ko",
+         "3af8d12f1d44b60e7ffd97d9bd7e268a8099174a2869bacb4a1abcc06a10ddf0"),
+        ("file", "/lib/modules/ts_scp_common.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/ts_scp_common.ko",
+         "ce6aa47ad8cfd194ed041fc98c2e4e222a0f016bb15cbec3f4d7a23c667f4f03"),
+        ("file", "/lib/modules/tui-common.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/tui-common.ko",
+         "316f72cf356749996f557215c62ab1ebaeeb067bfc63827ce325f976436fd0ee"),
+        ("file", "/lib/modules/xiaomi.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/xiaomi.ko",
+         "f43afb98fe88418d4bd1cbbe8a2e97ba8b3e9a1e35cc9088525a9f81ac6937ab"),
     ]),
 }
 
