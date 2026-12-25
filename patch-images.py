@@ -543,6 +543,29 @@ PATCHES = {
         ("file", "/lib/modules/mtk-pm-domain-disable-unused.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/mtk-pm-domain-disable-unused.ko",
          "d8a2e2578e418b8c6f8e40e7cb9156315b05f6e5bfd1a3074b00fb593c30cf38"),
+        # B02 (25.12): mtk-misc/platform-mtk wave — 6 modules in vendor_dlkm
+        # (mtk_tinysys_ipi is also in vendor_ramdisk, as on stock); aee_aed,
+        # aee_hangdet, aee_rs, blocktag, bootprof, cache-parity and mtk_tinysys_ipi
+        # are in vendor_ramdisk, packed by the build.
+        # Sources, build and checks: modules/b02. All 12 verified OK.
+        ("file", "/lib/modules/adsp.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/adsp.ko",
+         "1c29beb121f16340ae5aeddf87d33eedb7913b39031ba9babec525640c819f05"),
+        ("file", "/lib/modules/archcounter_timesync.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/archcounter_timesync.ko",
+         "02039ac147814b8b116f3c50dd4002218344af32d13055774fd0bb5cd6183ab1"),
+        ("file", "/lib/modules/atf_logger.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/atf_logger.ko",
+         "9f5dfdcd66bc3ad40abb037e2fd79464b9e9b6b8a5c92753a15e69b7e0a12693"),
+        ("file", "/lib/modules/btif_drv.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/btif_drv.ko",
+         "a8e8614652f2422d7a690fbdc8d787c38f42f7f41d6a49afcb5fc571691a05c8"),
+        ("file", "/lib/modules/camera_eeprom.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/camera_eeprom.ko",
+         "8b6de55ea1cc8dc8a41469b55a72e230612b9fc19029817ad69f56ce828d41e0"),
+        ("file", "/lib/modules/mtk_tinysys_ipi.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_tinysys_ipi.ko",
+         "c5034f005a4f2a2998fc22a125b0dc985c58ff0aca10c55854a126b227528c06"),
     ]),
 }
 
