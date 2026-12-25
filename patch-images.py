@@ -413,6 +413,34 @@ PATCHES = {
         ("file", "/lib/modules/fhctl.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/fhctl.ko",
          "c8a231b56e9f882b247da3122b6d3834c55fe5f55d1c05913b1bb0cce70e697c"),
+        # B08 (25.12): USB/UFS wave — these 7 modules in vendor_dlkm are rebuilt from the
+        # tanzanite 6.12 sources; the other 5 (musb_hdrc, musb_main, phy-mtk-ufs,
+        # ufs-mediatek-dbg, ufs-mediatek-mod) are in vendor_ramdisk, packed by the build.
+        # Sources, build and checks: modules/b08. All 7 vendor_dlkm modules verified OK
+        # (imports, kCFI real diffs 0, exports CRCs patched to stock, depends equal);
+        # ufs-mediatek-mod (vendor_ramdisk) is RISK only in an extra strncpy import /
+        # depends order / local functions (real diffs 0).
+        ("file", "/lib/modules/c2k_usb.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/c2k_usb.ko",
+         "dca8a125fdf91cffe9d997b83a7e2adac48fd64e23df27dcca3269c157238506"),
+        ("file", "/lib/modules/c2k_usb_f_via_atc.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/c2k_usb_f_via_atc.ko",
+         "198e0861fceb9c2f7dd87304e057c51e1cc2806e3e3568555f7134f5faea3d87"),
+        ("file", "/lib/modules/c2k_usb_f_via_ets.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/c2k_usb_f_via_ets.ko",
+         "034dddc8ca12f3dfcae70c3763b795e37bbe84461143a47b33f317913fdb2305"),
+        ("file", "/lib/modules/c2k_usb_f_via_modem.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/c2k_usb_f_via_modem.ko",
+         "9a75dd6ac8525bef925106a2d6d31ce1c860fc5a24d40680c6a9424edd2a689e"),
+        ("file", "/lib/modules/mtk_u_ether.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_u_ether.ko",
+         "85a027bd63311d91c6324ecbf3e8e4d5f09b1412ec0576e49caa9c003972204e"),
+        ("file", "/lib/modules/mtk_usb_f_rndis.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/mtk_usb_f_rndis.ko",
+         "ed3d64e7406ed052ceef9a9ec09009ae87ba3514b0e02bdef2988bfe8670ad1a"),
+        ("file", "/lib/modules/musb_boost.ko",
+         "device/xiaomi/emerald-kernel/vendor_dlkm/musb_boost.ko",
+         "1781a29bd30e5a6c0680bcd36e872a7d7acd85e4a0ea7ebd9c4a39c7200b6c93"),
     ]),
 }
 
