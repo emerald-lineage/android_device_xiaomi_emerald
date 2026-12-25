@@ -525,7 +525,7 @@ PATCHES = {
          "194a08898e5143c0a2fa266da395919eac9239960142c1194febaff323850247"),
         ("file", "/lib/modules/imgsensor_isp6s.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/imgsensor_isp6s.ko",
-         "b7108431f4535b73b42074ef00d324a73ae2d2d5fe8e6dc38b5d0682a5b8abcc"),
+         "7de37832a52c87f79e7fca36969d7d3fd1f462d2170ec188d0ed9a65cab55fc5"),
     ]),
 }
 
