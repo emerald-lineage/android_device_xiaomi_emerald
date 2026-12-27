@@ -158,11 +158,14 @@ BOARD_USES_METADATA_PARTITION := true
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
 # Stock vendor-side images (copied by extract-images.sh), used as they are except
-# vendor_dlkm.img, which gets the fixes in patch-images.py. The vendor partition itself is built from
+# vendor_dlkm.img, which gets the fixes in patch-images.py. system_dlkm-122.img is the GKI 6.12.122
+# system_dlkm (82 modules, kit /mnt/ssd/kernel-src/k122-images/, test build test_122_1); the stock
+# 6.12.30 system_dlkm.img stays in images.sha256 for extract-images.sh.
+# The vendor partition itself is built from
 # vendor/xiaomi/emerald (stock 305 blobs + our files), see "vendor image" below.
 BOARD_PREBUILT_VENDOR_DLKMIMAGE := $(IMAGES_PATH)/vendor_dlkm.patched.img
 BOARD_PREBUILT_ODM_DLKMIMAGE := $(IMAGES_PATH)/odm_dlkm.img
-BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm.img
+BOARD_PREBUILT_SYSTEM_DLKMIMAGE := $(IMAGES_PATH)/system_dlkm-122.img
 
 # Vendor image: built from the blobs (vendor/xiaomi/emerald) as erofs, the same size and format as the
 # stock one (777347072 bytes, EROFS+LZ4), so it fits the super partition the phone already has.
