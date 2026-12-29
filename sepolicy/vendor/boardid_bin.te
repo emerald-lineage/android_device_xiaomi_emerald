@@ -1,0 +1,37 @@
+# B21 (остаток): домен стоковой утилиты `/vendor/bin/boardid_bin`.
+# Сток 305: boardid.rc — service board_id (class main, user root, oneshot, disabled,
+# старт из early-init), vendor_file_contexts:76 → boardid_bin_exec; домен и переход
+# init → boardid_bin (`typetransition init boardid_bin_exec`), vendor_sepolicy.cil.
+# Отброшены правила на отсутствующий у нас тип version_info (и общие правила domain).
+type boardid_bin, domain;
+type boardid_bin_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(boardid_bin)
+
+# Board ID лежит в nvram/nvdata/metadata; утилита читает и пишет разделы/файлы.
+allow boardid_bin block_device:dir search;
+allow boardid_bin nvram_device:blk_file { read write open };
+allow boardid_bin nvdata_file:dir { write search };
+allow boardid_bin nvdata_file:file { read write create getattr open };
+allow boardid_bin metadata_file:dir { write search };
+allow boardid_bin metadata_file:file { read write create getattr open };
+allow boardid_bin proc_bootconfig:file r_file_perms;
+allow boardid_bin proc_cmdline:file r_file_perms;
+allow boardid_bin mnt_vendor_file:dir search;
+allow boardid_bin gsi_metadata_file:dir search;
+allow boardid_bin gsi_public_metadata_file:file r_file_perms;
+allow boardid_bin sysfs_boot_mode:file { read open };
+allow boardid_bin sysfs_dt_firmware_android:dir search;
+
+# Сток: vendor_initprop_bin_prop (set) — свойство boardid-бинаря.
+set_prop(boardid_bin, vendor_initprop_bin_prop)
+
+allow boardid_bin init:unix_stream_socket connectto;
+allow boardid_bin property_socket:sock_file write;
+allow boardid_bin shell_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow boardid_bin toolbox_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow boardid_bin vendor_file:file r_file_perms;

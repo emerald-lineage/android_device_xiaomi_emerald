@@ -1,0 +1,24 @@
+# B21 (остаток): домен стоковой утилиты `/vendor/bin/iwpriv`.
+# Сток 305: vendor_file_contexts:19 → iwpriv_exec; init.project.rc:
+# `exec /vendor/bin/iwpriv wlan0 driver "SET_PWR_CTRL MySar 1|2"` по vendor.sysctl.tx;
+# переход init → iwpriv (`typetransition init iwpriv_exec`), vendor_sepolicy.cil.
+type iwpriv, domain;
+type iwpriv_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(iwpriv)
+
+# Сток: привилегии и сокеты для ioctl-команд драйверу Wi-Fi.
+allow iwpriv self:capability { net_admin net_raw sys_module };
+allow iwpriv self:socket create;
+allow iwpriv self:appletalk_socket create;
+allow iwpriv self:udp_socket { create ioctl };
+
+allow iwpriv init:unix_stream_socket connectto;
+allow iwpriv property_socket:sock_file write;
+allow iwpriv shell_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow iwpriv toolbox_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow iwpriv vendor_file:file r_file_perms;

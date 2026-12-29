@@ -1,0 +1,25 @@
+# B21 (остаток): домен стокового скрипта `/vendor/bin/init.pstore_blk.sh`.
+# Сток 305: vendor_file_contexts:1513 → init_pstore_blk_sh_exec;
+# переход init → init_pstore_blk_sh (`typetransition init init_pstore_blk_sh_exec`),
+# vendor_sepolicy.cil. В наших rc скрипт не вызывается.
+# Отброшено правило на отсутствующий у нас тип pstore_block_device.
+type init_pstore_blk_sh, domain;
+type init_pstore_blk_sh_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(init_pstore_blk_sh)
+
+allow init_pstore_blk_sh block_device:dir search;
+allow init_pstore_blk_sh kernel:key search;
+allow init_pstore_blk_sh proc_modules:file r_file_perms;
+allow init_pstore_blk_sh vendor_file:system module_load;
+allow init_pstore_blk_sh self:capability sys_module;
+allow init_pstore_blk_sh shell_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow init_pstore_blk_sh toolbox_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow init_pstore_blk_sh vendor_toolbox_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow init_pstore_blk_sh vendor_file:file r_file_perms;

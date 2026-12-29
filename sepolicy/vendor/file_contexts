@@ -189,5 +189,15 @@
 # displayfeature HAL пишет /data/vendor/display (сток vendor_file_contexts:1064).
 /data/vendor/display(/.*)?          u:object_r:vendor_display_vendor_data_file:s0
 
+# --- B21 (остаток): 6 стоковых исполняемых файлов без своей exec-метки.
+# Пути и метки — сток 305 vendor_file_contexts:19, 34, 76, 92, 114, 1513;
+# домены — отдельными *.te рядом (переход init → домен по типу exec).
+/(vendor|system/vendor)/bin/iwpriv            u:object_r:iwpriv_exec:s0
+/(vendor|system/vendor)/bin/gps_dump          u:object_r:gps_dump_exec:s0
+/(vendor|system/vendor)/bin/boardid_bin       u:object_r:boardid_bin_exec:s0
+/(vendor|system/vendor)/bin/uart_launcher     u:object_r:uart_launcher_exec:s0
+/(vendor|system/vendor)/bin/userdata_setup    u:object_r:userdata_setup_exec:s0
+/vendor/bin/init\.pstore_blk\.sh              u:object_r:init_pstore_blk_sh_exec:s0
+
 # --- LiveDisplay HAL (same label patch-images.py gave the binary in the stock vendor image).
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.livedisplay-service\.emerald u:object_r:hal_lineage_livedisplay_emerald_exec:s0

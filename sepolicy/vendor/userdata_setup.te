@@ -1,0 +1,25 @@
+# B21 (остаток): домен стоковой утилиты `/vendor/bin/userdata_setup`.
+# Сток 305: vendor_file_contexts:114 → userdata_setup_exec; oneshot-подготовка userdata
+# (в наших rc не вызывается), переход init → userdata_setup
+# (`typetransition init userdata_setup_exec`), vendor_sepolicy.cil.
+type userdata_setup, domain;
+type userdata_setup_exec, exec_type, file_type, vendor_file_type;
+
+init_daemon_domain(userdata_setup)
+
+# Сток: работа с dm/userdata и kmsg при подготовке раздела.
+allow userdata_setup block_device:dir search;
+allow userdata_setup dm_device:chr_file rw_file_perms;
+allow userdata_setup kmsg_device:chr_file { write lock append open };
+allow userdata_setup userdata_block_device:blk_file rw_file_perms;
+allow userdata_setup proc_bootconfig:file r_file_perms;
+allow userdata_setup proc_cmdline:file r_file_perms;
+allow userdata_setup self:capability sys_admin;
+
+allow userdata_setup shell_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow userdata_setup toolbox_exec:file {
+    ioctl read getattr lock map execute open watch watch_reads execute_no_trans
+};
+allow userdata_setup vendor_file:file r_file_perms;
