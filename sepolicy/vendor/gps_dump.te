@@ -37,7 +37,7 @@ allow gps_dump mnt_user_file:dir search;
 allow gps_dump mnt_user_file:lnk_file r_file_perms;
 allow gps_dump storage_file:lnk_file r_file_perms;
 allow gps_dump tmpfs:lnk_file r_file_perms;
-allow gps_dump vendor_mtk_coredump_prop:file r_file_perms;
+get_prop(gps_dump, vendor_mtk_coredump_prop)
 
 # Сток: shell/toolbox (gps_dump вызывает утилиты через sh).
 allow gps_dump shell_exec:file {
