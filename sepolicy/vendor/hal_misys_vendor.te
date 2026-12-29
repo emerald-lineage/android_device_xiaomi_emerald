@@ -64,6 +64,12 @@ allow hal_misys_vendor_default sysfs_batteryinfo:file r_file_perms;
 allow hal_misys_vendor_default sysfs_usb:file w_file_perms;
 allow hal_misys_vendor_default hidraw_device:chr_file rw_file_perms;
 
+# B135 (issue #1, 2.27): MtkDump/ModuleManager обходят /dev/block (AVC
+# hal_misys_vendor_default -> block_device:dir search ×2). Сток 305 CIL:
+# allow hal_misys_vendor_default block_device dir (ioctl read getattr lock open search ...);
+# берём только search, как в AVC.
+allow hal_misys_vendor_default block_device:dir search;
+
 allow hal_misys_vendor_default tmpfs:dir search;
 allow hal_misys_vendor_default mnt_user_file:dir search;
 allow hal_misys_vendor_default mnt_user_file:lnk_file read;

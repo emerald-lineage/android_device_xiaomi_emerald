@@ -33,6 +33,15 @@ vendor_public_prop(vendor_panel_info_prop)
 # platform system_mtk_debug_sf_prop; vendor_init пишет из /vendor/build.prop).
 vendor_restricted_prop(vendor_mtk_debug_sf_duration_prop)
 
+# --- B135 (issue #1, 2.27): остаток свойств, которые в стоке 305 размечены своими
+# vendor-типами и выставляются vendor_init/citsensor.
+# ro.boot.perf_state: сток vendor_property_contexts:924 -> vendor_mtk_boot_perf_prop
+# (в стоковом CIL vendor_restricted_property_type, читает/пишет только vendor_init).
+vendor_restricted_prop(vendor_mtk_boot_perf_prop)
+# persist.vendor.sensor.mischeck: сток vendor_property_contexts:1490 ->
+# vendor_mischeck_prop (vendor_public_prop; пишут vendor_init из build.prop и citsensor).
+vendor_public_prop(vendor_mischeck_prop)
+
 # --- LiveDisplay HAL (device/xiaomi/emerald/livedisplay, restored for the vendor-v2 line):
 # persist.vendor.livedisplay.mode, written and read only by the vendor service (patch-images.py
 # defined it as a vendor internal property).

@@ -183,5 +183,11 @@
 #    /dev/block/sdc70 = by-name/gsort под родовым block_device.
 /dev/block/by-name/gsort           u:object_r:gsort_block_device:s0
 
+# --- B135 (issue #1, 2.27): стоковые метки двух каталогов данных.
+# fingerprint HAL пишет /data/vendor/fpdump (сток vendor_file_contexts:1039).
+/data/vendor/fpdump(/.*)?           u:object_r:vendor_fingerprint_data_file_fpdump:s0
+# displayfeature HAL пишет /data/vendor/display (сток vendor_file_contexts:1064).
+/data/vendor/display(/.*)?          u:object_r:vendor_display_vendor_data_file:s0
+
 # --- LiveDisplay HAL (same label patch-images.py gave the binary in the stock vendor image).
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.livedisplay-service\.emerald u:object_r:hal_lineage_livedisplay_emerald_exec:s0

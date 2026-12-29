@@ -99,3 +99,13 @@ genfscon sysfs /devices/platform/soc/soc:hq_chg_manager/power_supply/battery/vol
 genfscon sysfs /devices/platform/soc/11013000.spi3/spi_master/spi3/spi3.0/wakeup u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/11017000.i2c/i2c-5/5-0062/tcpc/type_c_port0/wakeup15 u:object_r:sysfs_wakeup:s0
 genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-0055/power_supply/bms/wakeup18 u:object_r:sysfs_wakeup:s0
+
+# --- B135 (issue #1, 2.27): system_suspend не мог читать wakeup20 (sc-cp-master) и
+# wakeup21 (sc-cp-slave): каталоги power_supply/sc-cp-* размечены sysfs_power_supply,
+# а их wakeup-подкаталоги в стоке 305 — sysfs_wakeup (stock CIL genfscon:366,377,378).
+# Реальные узлы на телефоне — на 6-006d/7-006d (dmesg-227:5098,5146). Более длинный
+# путь в genfscon перекрывает метку родителя; правило system_suspend на sysfs_wakeup
+# уже платформенное, allow не нужен.
+genfscon sysfs /devices/platform/soc/1101a000.i2c/i2c-6/6-006d/power_supply/sc-cp-master/wakeup20 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-006d/power_supply/sc-cp-slave/wakeup21 u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/11f00000.i2c/i2c-7/7-006d/power_supply/sc-cp-slave/wakeup20 u:object_r:sysfs_wakeup:s0

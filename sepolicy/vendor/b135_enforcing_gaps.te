@@ -1,0 +1,36 @@
+# B135 — третий пакет правил под Enforcing (AVC-снимок 2.27, issue #1 sweetinmortal,
+# dmesg 2026-12-23; каждое правило сверено с precompiled_sepolicy стока 305 -> CIL,
+# allow не шире стока).
+#
+# Здесь только то, что в стоке 305 разрешено, но у нас отсутствовало. Отказы, которые
+# есть и в стоке (default_prop/radio_prop/build_prop set от vendor_init, default_prop
+# file read у camera/rild/vpud, dac_override, net_dns_prop у bip и т.п.), не трогаем —
+# это поведение стока и Treble-ограничения, а не регрессия.
+
+# 1) vendor_init выставляет persist.audio.button_jack.profile/.switch из /vendor/build.prop
+#    (AVC 2× set, метка платформенная audio_prop). Сток 305 CIL: allow vendor_init audio_prop
+#    (property_service (set)) + file read — ровно это (audio_prop — system_public_prop,
+#    neverallow для vendor_init его не запрещает).
+set_prop(vendor_init, audio_prop)
+
+# 2) vendor_init выставляет ro.boot.perf_state из /vendor/build.prop (AVC 1× set, метка
+#    в нашем property_contexts — vendor_mtk_boot_perf_prop, как в стоке 305
+#    vendor_property_contexts:924). Сток 305 CIL: allow vendor_init vendor_mtk_boot_perf_prop
+#    (property_service (set)) + file read. Тип объявлен в property.te.
+set_prop(vendor_init, vendor_mtk_boot_perf_prop)
+
+# 3) vendor_init выставляет vendor.debug.sf.latch_unsignaled из /vendor/build.prop (AVC 1×
+#    set). Метка от MTK-политики — vendor_mtk_graphics_hwc_latch_unsignaled_prop; в стоке
+#    305 это свойство размечено vendor_displayfeature_prop с allow vendor_init set
+#    (precompiled_sepolicy 305: allow vendor_init vendor_displayfeature_prop ... set). У
+#    нашего типа (vendor_restricted_prop, читают hal_graphics_composer/surfaceflinger)
+#    права vendor_init не было — добавляем только set/read vendor_init.
+set_prop(vendor_init, vendor_mtk_graphics_hwc_latch_unsignaled_prop)
+
+# 4) persist.vendor.sensor.mischeck: vendor_init ставит значение из /vendor/build.prop
+#    (AVC 1× property_socket write, т.к. set для citsensor был без метки), citsensor его
+#    пишет/читает (сток 305 CIL: allow vendor_init vendor_mischeck_prop set/read и
+#    allow vendor_hal_citsensorservice_xiaomi_default vendor_mischeck_prop set/read).
+#    Метка — property_contexts (vendor_mischeck_prop, vendor_public_prop в property.te).
+set_prop(vendor_init, vendor_mischeck_prop)
+set_prop(vendor_hal_citsensorservice_xiaomi_default, vendor_mischeck_prop)

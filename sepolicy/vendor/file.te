@@ -40,3 +40,13 @@ type camera_vendor_data_file, file_type, data_file_type;
 # тип mi_ic_data_file из стокового CIL: file_type + data_file_type).
 # AVC: MI_RIC setattr на каталоге, сейчас он vendor_data_file.
 type mi_ic_data_file, file_type, data_file_type;
+
+# --- B135 (issue #1, 2.27): два каталога данных, метки которых в стоке 305 есть,
+# а у нас их не было (AVC: fingerprint -> vendor_data_file write fpdump;
+# displayfeature HAL -> vendor_data_file write display).
+# /data/vendor/fpdump (сток vendor_file_contexts:1039,
+# vendor_fingerprint_data_file_fpdump из стокового CIL: file_type + data_file_type).
+type vendor_fingerprint_data_file_fpdump, file_type, data_file_type;
+# /data/vendor/display (сток vendor_file_contexts:1064,
+# vendor_display_vendor_data_file из стокового CIL: file_type + data_file_type).
+type vendor_display_vendor_data_file, file_type, data_file_type;

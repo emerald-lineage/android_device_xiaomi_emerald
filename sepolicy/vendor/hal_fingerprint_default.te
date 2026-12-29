@@ -51,3 +51,12 @@ allow platform_app vendor_hal_fingerprint_service_xiaomi:service_manager find;
 binder_call(platform_app, hal_fingerprint_default)
 
 set_prop(hal_fingerprint_default, vendor_fp_prop)
+
+# --- B135 (issue #1, 2.27): /data/vendor/fpdump (test-дампы fingerprint HAL).
+# AVC: hal_fingerprint_default -> vendor_data_file:dir write name="fpdump" на загрузке.
+# Сток 305: путь размечен vendor_fingerprint_data_file_fpdump
+# (vendor_file_contexts:1039), HAL имеет на него dir/file create-права
+# (precompiled_sepolicy 305: allow hal_fingerprint_default vendor_fingerprint_data_file_fpdump
+# dir/file ...). Тип и метка — file.te/file_contexts.
+allow hal_fingerprint_default vendor_fingerprint_data_file_fpdump:dir create_dir_perms;
+allow hal_fingerprint_default vendor_fingerprint_data_file_fpdump:file create_file_perms;
