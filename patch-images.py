@@ -411,7 +411,7 @@ PATCHES = {
          "0b9add348dd1cfd6e41425f6b22acf4eab05d237cde134b9d6d0717cccbabe5a"),
         ("file", "/lib/modules/gt9916.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/gt9916.ko",
-         "32a2df0f6a4f68ad7f8375025b4047f86f62b4b2872c2e2e0bfa2a1ec7f7d0bc"),
+         "a4759c6ed0889f92e2e0b8cb784ce738cd890929e3b3eab62ca56bf6b8a1f990"),
         ("file", "/lib/modules/gz_ipc_mod.ko",
          "device/xiaomi/emerald-kernel/vendor_dlkm/gz_ipc_mod.ko",
          "edfa61e75fde7919966c0aca751e942dc89870a57c687ac6d45e108bb2c8db59"),

@@ -1,5 +1,5 @@
 # sha256 of the images patch-images.py makes from the stock ones in images.sha256
 82762a69f8f59cf39528ec7d585aff1eebc84a99e092f4889b892d0428bf84b1  vendor.patched.img
-fc6ed0a819e410f2e910ef181b8860bafc5ee7e063a4cc60d316d83fbe43b8d5  vendor_dlkm.patched.img
+8c17fe2e8ef7cf96a7de2514a924eebee0a03c8de9746144fb4e0d65f2dcf759  vendor_dlkm.patched.img
 # prebuilt GKI 6.12.122 system_dlkm for the 122 test build (kit /mnt/ssd/kernel-src/k122-images/), not made by patch-images.py
 4b90a018bb5cc1b681cf0d971a25e503b74ebd61a23e733e55cb5d6b106c4f69  system_dlkm-122.img
