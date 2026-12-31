@@ -426,6 +426,13 @@ PRODUCT_PRODUCT_PROPERTIES += \
     log.tag.hwcomposer=W \
     log.tag.libsensor-displayalgo=W
 
+# emeraldhos3 e66d4a7: ещё три библиотеки MTK-сенсоров (SSCCAL, parseRGB, frameBufferManager)
+# спамят на каждый сэмпл; S = silent (на работу датчиков не влияет).
+PRODUCT_PRODUCT_PROPERTIES += \
+    persist.log.tag.libsensor-frameBufferManager=S \
+    persist.log.tag.libsensor-parseRGB=S \
+    persist.log.tag.libsensor-ssccalapi=S
+
 # Updates over the air: the Updater (packages/apps/Updater) asks this URL instead of
 # download.lineageos.org. {incr} = ro.build.version.incremental, so each build gets its own JSON
 # (the incremental OTA from that build, else the full OTA), published with the release files on
