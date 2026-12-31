@@ -17,6 +17,10 @@
     <bool name="doze_display_state_supported">true</bool>
     <bool name="doze_suspend_display_state_supported">false</bool>
 
+    <!-- Cap keyguard/AOD refresh rate to 60 Hz (as in emeraldhos3): without it the panel
+         stays in 120 Hz mode during doze. -->
+    <integer name="config_keyguardMaxRefreshRate">60</integer>
+
     <!-- Xiaomi low-power AOD light sensor -->
     <string name="doze_brightness_sensor_type" translatable="false">xiaomi.sensor.aod</string>
     <integer-array name="config_doze_brightness_sensor_to_brightness">
