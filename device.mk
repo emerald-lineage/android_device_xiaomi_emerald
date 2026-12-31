@@ -213,11 +213,12 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.audio.simulate_device_connections=primary
 
-# Dolby: the stock vendor's DAX3 DAP (libswdapaidl) has no system-side app on LineageOS. XiaomiDolby
-# (dolby/, from AOSPA) attaches it to the output mix; our frameworks/av (clean-2) keeps the stock
-# Dolby volume listeners on music sessions from suspending it. It replaces AudioFX.
+# Dolby: the stock vendor's DAX3 DAP (libswdapaidl) has no system-side app on LineageOS. LunarisDolby
+# (dolby/, from LunarisAOSP, replaces XiaomiDolby/AOSPA) attaches it to the output mix; our
+# frameworks/av (clean-2) keeps the stock Dolby volume listeners on music sessions from suspending
+# it. It replaces AudioFX.
 PRODUCT_PACKAGES += \
-    XiaomiDolby
+    LunarisDolby
 
 # Camera: Aperture's lens buttons and 60 fps video (ApertureOverlayEmerald). 60 fps needs our Aperture
 # (clean-2 branch of the RamDll fork), which requests MediaTek HFPS above 30 fps.
