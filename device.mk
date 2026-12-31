@@ -162,7 +162,8 @@ $(call inherit-product, hardware/mediatek/frameworks/mediatek-frameworks.mk)
 $(call inherit-product, hardware/mediatek/overlay/mssi.mk)
 
 PRODUCT_PACKAGES += \
-    MtkInCallService
+    MtkInCallService \
+    android.hardware.vibrator-service.emerald
 
 # MediaTek IMS (stock system_ext blobs, see proprietary-files.txt)
 PRODUCT_COPY_FILES += \

@@ -117,9 +117,11 @@
          fragments without <version> are version 1. -->
     <hal format="aidl">
         <name>android.hardware.vibrator</name>
+        <!-- Our vibrator/ HAL declares AIDL V2 (android.hardware.vibrator-service.emerald.xml). -->
+        <version>1-2</version>
         <interface>
             <name>IVibrator</name>
-            <instance>vibratorfeature</instance>
+            <instance>default</instance>
         </interface>
     </hal>
     <hal format="aidl">
