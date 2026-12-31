@@ -104,7 +104,11 @@ $(call soong_config_set_bool,libion,legacy_impl,true)
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
 TARGET_PREBUILT_KERNEL := $(KERNEL_PATH)/Image.lz4
-TARGET_PREBUILT_KERNEL_HEADERS := $(KERNEL_PATH)/kernel-uapi-headers.tar.gz
+# TARGET_PREBUILT_KERNEL_HEADERS не задаём: с 30.12 Lineage экспортирует его в soong и подменяет
+# device_kernel_headers на prebuilt_kernel_headers для всех вариантов (и 32-битных). Наш
+# kernel-uapi-headers.tar.gz — GKI aarch64, его asm/sigcontext.h (__uint128_t) валит сборку
+# 32-битного vendor libtinycompress/test_122_8. Без переменной device_kernel_headers остаётся
+# прежним (как в test_122_7), kernel.mk только печатает warning о prebuilt-ядре.
 
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtb
