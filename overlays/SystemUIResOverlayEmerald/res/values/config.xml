@@ -11,4 +11,20 @@
          OS3.0.305.0 MiuiSystemUI does the same: no fingerprint listening while occluded and
          interactive on under-display sensors. Screen-off unlock still listens. -->
     <bool name="config_udfpsListenWhenOccluded">false</bool>
+
+    <!-- AOD from emeraldhos3 (Evolution X): DOZE works, DOZE_SUSPEND corrupts the panel
+         (vertical stripes / blank after ~2s). -->
+    <bool name="doze_display_state_supported">true</bool>
+    <bool name="doze_suspend_display_state_supported">false</bool>
+
+    <!-- Xiaomi low-power AOD light sensor -->
+    <string name="doze_brightness_sensor_type" translatable="false">xiaomi.sensor.aod</string>
+    <integer-array name="config_doze_brightness_sensor_to_brightness">
+        <item>-1</item>
+        <item>-1</item>
+        <item>-1</item>
+        <item>-1</item>
+        <item>24</item>
+        <item>4</item>
+    </integer-array>
 </resources>
