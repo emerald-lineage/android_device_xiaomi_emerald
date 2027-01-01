@@ -254,6 +254,19 @@ PRODUCT_SYSTEM_PROPERTIES += \
 PRODUCT_SYSTEM_PROPERTIES += \
     debug.lib_gui.mtk_ged_kpi=1
 
+# ADPF CPU hint sessions for SurfaceFlinger and HWUI (Pixel enables the same two props in
+# hardware/google/pixel/power-libperfmgr/aidl/device.mk). SF reports the composition deadline and
+# HWUI the app frame deadline (target 14 ms) to the power HAL; the stock MTK
+# android.hardware.power-service-mediatek supports createHintSession/sendHint (logs "ADPF: ...").
+# Tested on test_122_8 with setprop + reboot (HWUI prop picked up by new app processes, SF at boot):
+# SF session sid=1 and HWUI tag 2 sessions appear in the HAL log with hint 0/2; steady 60 Hz scroll
+# in Settings/Telegram stayed at 0.3-1.4 % janky, p50 7-9 ms on both A/B runs (light load, no
+# difference; the gain is expected under CPU contention). Both are debug props, so an A/B run only
+# needs setprop (SF: stop/start or reboot).
+PRODUCT_PRODUCT_PROPERTIES += \
+    debug.sf.enable_adpf_cpu_hint=true \
+    debug.hwui.use_hint_manager=true
+
 # SurfaceFlinger RenderEngine on Vulkan, as on the old r26-r30.3 and clean-1.2 trees; HWUI already
 # uses Vulkan (stock vendor ro.hwui.use_vulkan=true). Runtime test on clean-2.8 (2026-10-20): with
 # blur the shade janked 3.5-3.8 % instead of 4.2-4.4 % on SkiaGL and SF missed 4-11 frames instead of
