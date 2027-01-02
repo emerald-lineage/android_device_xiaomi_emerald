@@ -41,11 +41,34 @@ using aidl::android::hardware::vibrator::IVibratorCallback;
 namespace {
 
 constexpr char kVoltagePath[] = "/sys/class/power_supply/battery/voltage_now";
-constexpr char kGainPath[] = "/sys/bus/i2c/devices/6-005a/gain";
-constexpr char kCompensationPath[] = "/sys/bus/i2c/devices/6-005a/ram_vbat_comp";
-constexpr char kSequencePath[] = "/sys/bus/i2c/devices/6-005a/seq";
-constexpr char kLoopPath[] = "/sys/bus/i2c/devices/6-005a/loop";
-constexpr char kBrightnessPath[] = "/sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness";
+
+struct Controller {
+    const char* name;
+    const char* gain;
+    const char* compensation;
+    const char* sequence;
+    const char* loop;
+    const char* brightness;
+};
+
+constexpr Controller kControllers[] = {
+    {
+        "aw8622x (6-005a)",
+        "/sys/bus/i2c/devices/6-005a/gain",
+        "/sys/bus/i2c/devices/6-005a/ram_vbat_comp",
+        "/sys/bus/i2c/devices/6-005a/seq",
+        "/sys/bus/i2c/devices/6-005a/loop",
+        "/sys/bus/i2c/devices/6-005a/leds/awinic_vibrator/brightness",
+    },
+    {
+        "fs3001 (6-0034)",
+        "/sys/bus/i2c/devices/6-0034/gain",
+        "/sys/bus/i2c/devices/6-0034/vbat_mode",
+        "/sys/bus/i2c/devices/6-0034/seq",
+        "/sys/bus/i2c/devices/6-0034/loop",
+        "/sys/bus/i2c/devices/6-0034/leds/foursemi_vibrator/brightness",
+    },
+};
 
 enum class Envelope {
     NONE,
@@ -348,11 +371,31 @@ class EmeraldVibrator : public BnVibrator {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
+    static bool controllerReady(const Controller& controller) {
+        for (const char* path : {controller.gain, controller.compensation,
+                                 controller.sequence, controller.loop,
+                                 controller.brightness}) {
+            if (access(path, W_OK) != 0) return false;
+        }
+        return true;
+    }
+
     bool readyLocked() {
         // F0/OSC measurement nodes are deliberately never read or written:
         // even reads of f0 can run calibration and change the trim.
-        for (const char* path : {kGainPath, kCompensationPath, kSequencePath,
-                                 kLoopPath, kBrightnessPath}) {
+        if (!mController) {
+            for (const auto& controller : kControllers) {
+                if (!controllerReady(controller)) continue;
+                mController = &controller;
+                ALOGI("Selected haptic controller: %s", controller.name);
+                return true;
+            }
+            ALOGE("No writable haptic controller found (checked 6-005a and 6-0034)");
+            return false;
+        }
+        for (const char* path : {mController->gain, mController->compensation,
+                                 mController->sequence, mController->loop,
+                                 mController->brightness}) {
             if (access(path, W_OK) != 0) {
                 ALOGE("Need writable %s: %s", path, std::strerror(errno));
                 return false;
@@ -362,11 +405,13 @@ class EmeraldVibrator : public BnVibrator {
     }
 
     bool setGainLocked(float amplitude) {
+        if (!mController) return false;
         const int gain = emerald::haptics::compensatedGain(amplitude, mBatteryMv.load());
         // Same 4.2V reference as the stock driver, bounded to the LED API's
         // nominal 128 maximum. Both battery ADC paths cost ~30ms: monitor on a
         // separate thread, never stop playback or delay a key for a reading.
-        if (!writeValue(kCompensationPath, 0) || !writeValue(kGainPath, gain)) {
+        if (!writeValue(mController->compensation, 0) ||
+            !writeValue(mController->gain, gain)) {
             ALOGE("gain_store(%d) failed: %s", gain, std::strerror(errno));
             return false;
         }
@@ -400,7 +445,7 @@ class EmeraldVibrator : public BnVibrator {
     void stopLocked() {
         mConstant = false;
         if (mRamActive) {
-            writeValue(kBrightnessPath, 0);
+            if (mController) writeValue(mController->brightness, 0);
             mRamActive = false;
         }
     }
@@ -413,8 +458,9 @@ class EmeraldVibrator : public BnVibrator {
     }
 
     bool setGainOnlyLocked(float amplitude) {
+        if (!mController) return false;
         const int gain = emerald::haptics::compensatedGain(amplitude, mBatteryMv.load());
-        if (!writeValue(kGainPath, gain)) {
+        if (!writeValue(mController->gain, gain)) {
             ALOGE("gain_store(%d) failed: %s", gain, std::strerror(errno));
             return false;
         }
@@ -427,15 +473,15 @@ class EmeraldVibrator : public BnVibrator {
         stopLocked();
         // Zero scale is silence, retaining its timeline duration.
         if (pulse.waveId == 0 || emerald::haptics::hardwareGain(pulse.amplitude) == 0) return true;
+        if (!mController) return false;
         const std::string sequence = "0 " + std::to_string(pulse.waveId);
-        if (!writeText(kSequencePath, sequence) || !writeText(kSequencePath, "1 0") ||
-            !writeText(kLoopPath, "0 0") || !setGainLocked(pulse.amplitude) ||
-            !writeValue(kBrightnessPath, 1)) return false;
+        if (!writeText(mController->sequence, sequence) ||
+            !writeText(mController->sequence, "1 0") ||
+            !writeText(mController->loop, "0 0") || !setGainLocked(pulse.amplitude) ||
+            !writeValue(mController->brightness, 1)) return false;
         mRamActive = true;
-#ifdef EMERALD_HAPTICS_DEBUG
         ALOGI("RAM wave=%d scale=%.4f compensatedGain=%d duration=%dms", pulse.waveId,
               pulse.amplitude, mLastGain, *durationMs);
-#endif
         return true;
     }
 
@@ -446,18 +492,21 @@ class EmeraldVibrator : public BnVibrator {
         if (pulse.waveId == 0 || emerald::haptics::hardwareGain(pulse.amplitude) == 0) {
             return waitLocked(lock, pulse.durationMs, generation);
         }
+        if (!mController) {
+            *ok = false;
+            return false;
+        }
         const float initialAmp = pulse.amplitude * envelopeFactor(pulse.envelope, 0.0f);
-        if (!writeText(kSequencePath, "0 b") || !writeText(kSequencePath, "1 0") ||
-            !writeText(kLoopPath, "0 f") || !setGainLocked(initialAmp) ||
-            !writeValue(kBrightnessPath, 1)) {
+        if (!writeText(mController->sequence, "0 b") ||
+            !writeText(mController->sequence, "1 0") ||
+            !writeText(mController->loop, "0 f") || !setGainLocked(initialAmp) ||
+            !writeValue(mController->brightness, 1)) {
             *ok = false;
             return false;
         }
         mRamActive = true;
-#ifdef EMERALD_HAPTICS_DEBUG
         ALOGI("RAM envelope=%d scale=%.4f initialGain=%d duration=%dms",
               static_cast<int>(pulse.envelope), pulse.amplitude, mLastGain, pulse.durationMs);
-#endif
         const int32_t stepMs = envelopeStepMs(pulse.envelope);
         int32_t elapsed = 0;
         while (elapsed < pulse.durationMs) {
@@ -479,12 +528,14 @@ class EmeraldVibrator : public BnVibrator {
 
     bool playConstantLocked(int32_t /*durationMs*/) {
         stopLocked();
+        if (!mController) return false;
         // Wave 11 is the original stock repeating waveform (effect boundary
         // 10 + 1), also used by FF_CONSTANT. Use the same synchronous path as
         // transients so amplitude changes do not race queued FF work.
-        if (!writeText(kSequencePath, "0 b") || !writeText(kSequencePath, "1 0") ||
-            !writeText(kLoopPath, "0 f") || !setGainLocked(mAmplitude) ||
-            !writeValue(kBrightnessPath, 1)) return false;
+        if (!writeText(mController->sequence, "0 b") ||
+            !writeText(mController->sequence, "1 0") ||
+            !writeText(mController->loop, "0 f") || !setGainLocked(mAmplitude) ||
+            !writeValue(mController->brightness, 1)) return false;
         mConstant = true;
         mRamActive = true;
         return true;
@@ -536,6 +587,7 @@ class EmeraldVibrator : public BnVibrator {
         }
     }
 
+    const Controller* mController = nullptr;
     int mLastGain = 0;
     std::atomic<int> mBatteryMv{4200};
     float mAmplitude = 1.0f;
